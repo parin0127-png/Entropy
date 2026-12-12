@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+joblib
+pandas
+scikit-learn
+deep-translator
+gTTS
+pydantic
+httpx
