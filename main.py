@@ -1,15 +1,20 @@
 import io
-from functools import lru_cache
-
 import joblib
 import pandas as pd
-from deep_translator import GoogleTranslator
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from gtts import gTTS
 from pydantic import BaseModel
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 saved = joblib.load("soil_model.pkl")
 model = saved["model"]
@@ -17,10 +22,19 @@ model_cols = saved["columns"]
 averages = saved["averages"]
 soil_averages = saved["soil_averages"]
 overall_average = saved["overall_average"]
-remarks = saved["remarks"]
 
+ALLOWED_SOILS = list(soil_averages.keys())
+SOIL_CANONICAL = {s.lower(): s for s in ALLOWED_SOILS}
 AVERAGES_CI = {(s.lower(), c.lower()): row for (s, c), row in averages.items()}
-CROP_MAP = {c[5:].lower(): c[5:] for c in model_cols if c.startswith("Crop_")}
+
+# Detect exact one-hot column naming from the trained model (e.g. Soil_/SOIL_, Crop_/CROP_)
+SOIL_PREFIX = next((c[:5] for c in model_cols if c.lower().startswith("soil_")), "Soil_")
+CROP_PREFIX = next((c[:5] for c in model_cols if c.lower().startswith("crop_")), "Crop_")
+SOIL_COL = SOIL_PREFIX.rstrip("_")
+CROP_COL = CROP_PREFIX.rstrip("_")
+SOIL_MAP = {c[len(SOIL_PREFIX):].lower(): c[len(SOIL_PREFIX):] for c in model_cols if c.startswith(SOIL_PREFIX)}
+CROP_MAP = {c[len(CROP_PREFIX):].lower(): c[len(CROP_PREFIX):] for c in model_cols if c.startswith(CROP_PREFIX)}
+
 TTS_CACHE: dict[tuple[str, str], bytes] = {}
 
 HI_TERMS = {
@@ -37,112 +51,279 @@ HI_TERMS = {
     "papaya": "पपीता", "pomegranate": "अनार", "watermelon": "तरबूज",
     "muskmelon": "खरबूजा",
     "urea": "यूरिया (Urea)", "dap": "डीएपी खाद (DAP)",
-    "muriate of potash": "पोटाश (Muriate of Potash)",
+    "muriate of potash": "पोटाश (Potash)",
     "lime": "कृषि चूना (Lime)", "gypsum": "कृषि जिप्सम (Gypsum)",
-    "water retaining fertilizer": "नमी रक्षक खाद (Water Retaining Fertilizer)",
-    "compost": "जैविक कम्पोस्ट खाद", "organic fertilizer": "जैविक खाद (Organic Fertilizer)",
-    "balanced npk fertilizer": "संतुलित एनपीके खाद (Balanced NPK)",
+    "water retaining fertilizer": "नमी रक्षक खाद",
+    "compost": "जैविक कम्पोस्ट खाद", "organic fertilizer": "जैविक खाद",
+    "balanced npk fertilizer": "संतुलित एनपीके खाद (NPK)",
 }
 
-FERTILIZER_PLANS = {
+SOIL_STYLE = {
+    "Loamy Soil":    ("#5C3D28", "Soft, dark & crumbly", "भुरभुरी और उपजाऊ"),
+    "Peaty Soil":    ("#2E2723", "Dark, spongy & moist", "गहरी नमी वाली"),
+    "Acidic Soil":   ("#7D3C27", "Reddish / sour earth", "लाल / खट्टी मिट्टी"),
+    "Neutral Soil":  ("#4E4135", "Balanced regular soil", "संतुलित सामान्य मिट्टी"),
+    "Alkaline Soil": ("#8D8374", "Pale / white salt crust", "सफेद परत वाली क्षारीय"),
+}
+
+SURVEY_QUESTIONS = [
+    {
+        "id": "color",
+        "en": "What color is the soil?",
+        "hi": "मिट्टी का रंग कैसा है?",
+        "options": [
+            {"id": "red_yellow",   "en": "Reddish / Yellowish",     "hi": "लाल या पीली",          "scores": {"Acidic Soil": 3}},
+            {"id": "white_crust",  "en": "Pale / White salt layer", "hi": "सफेद नमक की परत",      "scores": {"Alkaline Soil": 4}},
+            {"id": "dark_black",   "en": "Dark brown / Black",      "hi": "गहरी भूरी या काली",    "scores": {"Loamy Soil": 2, "Peaty Soil": 2}},
+            {"id": "normal_brown", "en": "Regular medium brown",    "hi": "सामान्य भूरी",          "scores": {"Neutral Soil": 3}},
+        ],
+    },
+    {
+        "id": "texture",
+        "en": "How does it feel in your hand?",
+        "hi": "हाथ में छूने पर कैसी लगती है?",
+        "options": [
+            {"id": "loose_sandy",    "en": "Loose & sandy",           "hi": "रेतीली और ढीली",  "scores": {"Acidic Soil": 1}, "moisture": "low"},
+            {"id": "soft_crumbly",   "en": "Soft & crumbly",          "hi": "नरम और भुरभुरी",  "scores": {"Loamy Soil": 3, "Neutral Soil": 1}},
+            {"id": "spongy_fibrous", "en": "Spongy & squishy",        "hi": "स्पंजी और दलदली", "scores": {"Peaty Soil": 4}, "moisture": "high"},
+            {"id": "hard_sticky",    "en": "Hard, cracked or sticky", "hi": "सख्त या चिपचिपी", "scores": {"Alkaline Soil": 2, "Neutral Soil": 1}, "moisture": "high"},
+        ],
+    },
+    {
+        "id": "water",
+        "en": "What happens after rain or watering?",
+        "hi": "पानी देने या बारिश के बाद क्या होता है?",
+        "options": [
+            {"id": "drains_fast", "en": "Drains away too fast",      "hi": "पानी तुरंत बह जाता है",     "scores": {"Acidic Soil": 2}, "moisture": "low"},
+            {"id": "holds_well",  "en": "Soaks in smoothly",         "hi": "नमी अच्छे से टिकती है",     "scores": {"Loamy Soil": 2, "Neutral Soil": 2}},
+            {"id": "stays_soggy", "en": "Stays soggy / water pools", "hi": "पानी भरा रहता है",          "scores": {"Peaty Soil": 2, "Acidic Soil": 1}, "moisture": "high"},
+            {"id": "white_dry",   "en": "Hard white crust when dry", "hi": "सूखने पर सफेद परत जमती है", "scores": {"Alkaline Soil": 3}},
+        ],
+    },
+    {
+        "id": "signs",
+        "en": "What do you see on the field?",
+        "hi": "खेत में कौन से लक्षण दिखते हैं?",
+        "options": [
+            {"id": "moss_stunted",   "en": "Moss, weeds & stunted crops",    "hi": "काई, खरपतवार और कम बढ़वार", "scores": {"Acidic Soil": 3, "Peaty Soil": 1}},
+            {"id": "yellow_leaves",  "en": "Yellowing leaves / poor growth", "hi": "पत्ते पीले पड़ना",          "scores": {"Alkaline Soil": 2, "Acidic Soil": 1}},
+            {"id": "healthy_growth", "en": "Earthworms & normal growth",     "hi": "केंचुए और सामान्य बढ़वार",  "scores": {"Loamy Soil": 2, "Neutral Soil": 2}},
+            {"id": "marshy_smell",   "en": "Heavy wet organic / boggy",      "hi": "सड़ी हुई घास और भारी नमी",  "scores": {"Peaty Soil": 3}},
+        ],
+    },
+]
+
+_MOISTURE_VALS = [float(v["Moisture"]) for v in soil_averages.values()]
+MOISTURE_LOW = min(_MOISTURE_VALS)
+MOISTURE_HIGH = max(_MOISTURE_VALS)
+
+UNIVERSAL_PLANS = {
     "Urea": {
-        "en": ("High Nitrogen for Leaf & Stem Growth", "Mix compost before ploughing", "Apply half Urea 20 days after sowing", "Apply remaining Urea before flowering"),
-        "hi": ("तेज़ बढ़वार और हरियाली के लिए नाइट्रोजन", "जुताई से पहले गोबर खाद मिलाएं", "बुवाई के 20 दिन बाद आधी यूरिया दें", "फूल आने से पहले शेष यूरिया डालें"),
+        "splits": (0.20, 0.50, 0.30),
+        "kg_per_acre": 45,
+        "en": (
+            "Boosts fast green leaf & stem growth",
+            "Mix 20% Urea + well-rotted cow dung into soil before sowing",
+            "Spread 50% Urea 20–25 days after sowing, then water lightly",
+            "Spread remaining 30% just before flowering; stop Urea once flowers open",
+            "Golden Rule: Never apply Urea on dry soil or wet leaves—always irrigate within 24 hours."
+        ),
+        "hi": (
+            "फसल की तेज़ बढ़वार और गहरी हरियाली के लिए",
+            "बुवाई से पहले 20% यूरिया और सड़ी गोबर खाद मिट्टी में मिलाएं",
+            "बुवाई के 20–25 दिन बाद 50% यूरिया डालें और तुरंत हल्की सिंचाई करें",
+            "फूल आने से ठीक पहले शेष 30% दें; फूल खुलने के बाद यूरिया बंद कर दें",
+            "जरूरी नियम: सूखी मिट्टी या गीली पत्तियों पर यूरिया न डालें—खाद के 24 घंटे के अंदर पानी दें।"
+        ),
     },
     "DAP": {
-        "en": ("Phosphorus Rich for Strong Roots", "Mix full DAP dose at sowing", "Light watering for early root spread", "Add light Potash at pod stage"),
-        "hi": ("मजबूत जड़ों के लिए फास्फोरस युक्त खाद", "बुवाई पर पूरी डीएपी मिलाएं", "जड़ों के लिए हल्की सिंचाई करें", "दाने या फलियां बनते समय पोटाश दें"),
+        "splits": (0.70, 0.30, 0.00),
+        "kg_per_acre": 50,
+        "en": (
+            "Builds deep, strong roots & early tillers",
+            "Drill 70% DAP deep near seed rows at sowing time",
+            "Apply remaining 30% around roots at 20 days + light watering",
+            "No DAP needed now—switch to plain watering & light Potash for grain fill",
+            "Golden Rule: DAP does not move on its own; always bury it 2–3 inches deep near roots."
+        ),
+        "hi": (
+            "मजबूत जड़ों और शुरूआती कल्लों के विकास के लिए",
+            "बुवाई के समय 70% डीएपी बीज की लाइन के पास मिट्टी में दबाएं",
+            "20 दिन बाद शेष 30% जड़ों के पास डालें और हल्का पानी दें",
+            "अब डीएपी न डालें—दाने भरने के लिए केवल नियमित सिंचाई रखें",
+            "जरूरी नियम: डीएपी ऊपर फेंकने से काम नहीं करती—इसे हमेशा मिट्टी में 2–3 इंच नीचे मिलाएं।"
+        ),
     },
     "Muriate of Potash": {
-        "en": ("Potassium Boost for Fruit & Grain", "Mix half Potash before sowing", "Maintain steady soil moisture", "Apply remaining Potash at flowering"),
-        "hi": ("फलों और दानों के वजन के लिए पोटाश", "बुवाई से पहले आधा पोटाश मिलाएं", "मिट्टी में नमी बनाए रखें", "फूल आने पर शेष पोटाश डालें"),
+        "splits": (0.50, 0.00, 0.50),
+        "kg_per_acre": 30,
+        "en": (
+            "Increases grain weight, fruit sweetness & disease strength",
+            "Mix 50% Potash evenly into moist soil during final ploughing",
+            "Keep soil evenly moist; weed around the base of plants",
+            "Apply remaining 50% Potash at flowering/fruiting + light irrigation",
+            "Golden Rule: Potash protects crops against heat stress and pests—never skip the flowering dose."
+        ),
+        "hi": (
+            "फलों की चमक, मिठास और दानों के वजन के लिए",
+            "अंतिम जुताई के समय 50% पोटाश नमी वाली मिट्टी में मिलाएं",
+            "खेत में समान नमी बनाए रखें और पौधों के पास निराई-गुड़ाई करें",
+            "फूल और फल बनते समय शेष 50% पोटाश डालकर हल्की सिंचाई करें",
+            "जरूरी नियम: पोटाश फसल को रोग और गर्मी से बचाता है—फूल आते समय इसकी खुराक जरूर दें।"
+        ),
     },
     "Lime": {
-        "en": ("Neutralizes Soil Acidity (Raises pH)", "Spread Lime 15 days before sowing", "Irrigate to balance soil pH", "Apply normal NPK once settled"),
-        "hi": ("मिट्टी की खटास कम कर पीएच सुधारे", "बुवाई से 15 दिन पहले चूना मिलाएं", "पीएच सुधार को सिंचाई करें", "मिट्टी संतुलित होने पर सामान्य खाद दें"),
+        "splits": (1.00, 0.00, 0.00),
+        "kg_per_acre": 200,
+        "en": (
+            "Removes soil sourness (acidity) so roots can absorb food",
+            "Broadcast 100% Agricultural Lime 15 days before sowing & plough in",
+            "Water the field well so Lime settles and balances soil pH",
+            "Apply regular compost or balanced NPK once crop is established",
+            "Golden Rule: Never mix Lime directly with Urea or DAP on the same day—keep a 10-day gap."
+        ),
+        "hi": (
+            "मिट्टी की खटास (अम्लीयता) दूर कर जड़ों को ताकत देने के लिए",
+            "बुवाई से 15 दिन पहले पूरा कृषि चूना खेत में फैलाकर जुताई करें",
+            "खेत में अच्छी सिंचाई करें ताकि चूना मिट्टी का पीएच संतुलित कर दे",
+            "पौधे जमने के बाद सामान्य गोबर खाद या एनपीके दें",
+            "जरूरी नियम: चूने को कभी भी यूरिया या डीएपी के साथ मिलाकर न डालें—कम से कम 10 दिन का अंतर रखें।"
+        ),
     },
     "Gypsum": {
-        "en": ("Reclaims Alkaline Soil & Salts", "Spread Gypsum & plough deeply", "Irrigate well to flush excess salts", "Add compost before flowering"),
-        "hi": ("क्षारीय मिट्टी सुधारक और नमक कम करे", "जिप्सम फैलाकर गहरी जुताई करें", "नमक निकालने को अच्छी सिंचाई करें", "फूल से पहले जैविक खाद डालें"),
+        "splits": (0.75, 0.25, 0.00),
+        "kg_per_acre": 250,
+        "en": (
+            "Flushes white salt crust & softens hard alkaline soil",
+            "Spread 75% Gypsum before sowing, plough deep & flood-irrigate once",
+            "Top-dress remaining 25% Gypsum at 25 days to keep soil soft",
+            "Add 2 trolleys of organic compost before flowering for steady yield",
+            "Golden Rule: Gypsum only works when followed by good watering to wash salts below root level."
+        ),
+        "hi": (
+            "क्षारीय मिट्टी सुधारने और सफेद नमक की परत हटाने के लिए",
+            "बुवाई से पहले 75% जिप्सम फैलाकर गहरी जुताई करें और भरकर पानी दें",
+            "मिट्टी को नरम रखने के लिए 25 दिन बाद शेष 25% जिप्सम डालें",
+            "फूल आने से पहले सड़ी गोबर/कम्पोस्ट खाद डालें",
+            "जरूरी नियम: जिप्सम डालने के बाद अच्छी सिंचाई जरूरी है ताकि नमक जड़ों से नीचे बह जाए।"
+        ),
     },
     "Water Retaining Fertilizer": {
-        "en": ("Locks Moisture in Dry / Sandy Soil", "Mix into topsoil before sowing", "Water lightly to lock moisture", "Mulch soil surface at flowering"),
-        "hi": ("सूखी मिट्टी में नमी बनाए रखे", "बुवाई से पहले ऊपरी मिट्टी में मिलाएं", "नमी रोकने को हल्की सिंचाई करें", "फूल आने पर मिट्टी को ढकें"),
+        "splits": (0.70, 0.30, 0.00),
+        "kg_per_acre": 15,
+        "en": (
+            "Holds rainwater & irrigation moisture in dry/sandy soil",
+            "Mix 70% into the top 4 inches of soil right before sowing",
+            "Apply 30% near root zone at 20 days & water lightly to activate gel",
+            "Cover soil between rows with dry straw/mulch to stop sun evaporation",
+            "Golden Rule: Always water immediately after applying so granules swell and lock moisture."
+        ),
+        "hi": (
+            "सूखी और रेतीली मिट्टी में लंबे समय तक नमी बनाए रखने के लिए",
+            "बुवाई से ठीक पहले 70% खाद ऊपरी 4 इंच मिट्टी में मिलाएं",
+            "20 दिन बाद 30% जड़ों के पास डालें और हल्का पानी देकर सक्रिय करें",
+            "धूप से नमी उड़ने से रोकने के लिए कतारों के बीच सूखी घास/पुआल बिछाएं",
+            "जरूरी नियम: खाद डालने के तुरंत बाद सिंचाई करें ताकि दाने फूलकर नमी को पकड़ लें।"
+        ),
     },
     "Compost": {
-        "en": ("Improves Soil Structure & Microbes", "Spread well-rotted compost early", "Top-dress around plant roots", "Light watering for nutrient release"),
-        "hi": ("मिट्टी की उर्वरता और संरचना बढ़ाए", "बुवाई से पहले सड़ी कम्पोस्ट डालें", "जड़ों के पास खाद दें", "पोषण के लिए हल्की सिंचाई करें"),
+        "splits": (0.60, 0.25, 0.15),
+        "kg_per_acre": 500,
+        "en": (
+            "Feeds soil earthworms & builds long-term natural fertility",
+            "Spread 60% dark, crumbly compost across field & plough before sowing",
+            "Place 25% compost as a ring around young plant stems at 25 days",
+            "Add final 15% around roots before flowering + light watering",
+            "Golden Rule: Only use fully decomposed, cool dark compost—fresh raw dung attracts termites."
+        ),
+        "hi": (
+            "मिट्टी के केंचुओं को बढ़ाने और प्राकृतिक उपजाऊ शक्ति के लिए",
+            "बुवाई से पहले 60% पूरी तरह सड़ी भुरभुरी कम्पोस्ट खेत में मिलाएं",
+            "25 दिन बाद 25% खाद पौधों के तने के चारों ओर गोलाई में डालें",
+            "फूल आने से पहले शेष 15% जड़ों के पास डालकर हल्का पानी दें",
+            "जरूरी नियम: हमेशा पूरी तरह सड़ी हुई ठंडी खाद ही डालें—कच्चा गोबर दीमक और कीड़े बुलाता है।"
+        ),
     },
     "Organic Fertilizer": {
-        "en": ("Slow-Release Natural Nutrition", "Mix organic manure into moist soil", "Apply liquid bio-feed at leaf stage", "Keep soil aerated until harvest"),
-        "hi": ("प्राकृतिक धीमी पोषण खाद", "नमी वाली मिट्टी में जैविक खाद मिलाएं", "पत्तियों पर तरल जीवामृत दें", "कटाई तक मिट्टी भुरभुरी रखें"),
+        "splits": (0.50, 0.30, 0.20),
+        "kg_per_acre": 250,
+        "en": (
+            "Gentle slow-release nutrition for chemical-free healthy harvests",
+            "Mix 50% organic manure into moist soil 7 days before sowing",
+            "Apply 30% near roots + liquid Jeevamrit/bio-wash at leaf stage",
+            "Side-dress remaining 20% at flowering & keep soil loose",
+            "Golden Rule: Apply in the evening or cloudy weather so beneficial soil microbes stay alive."
+        ),
+        "hi": (
+            "बिना रसायन स्वस्थ और टिकाऊ पैदावार के लिए धीमा पोषण",
+            "बुवाई से 7 दिन पहले 50% जैविक खाद नमी वाली मिट्टी में मिलाएं",
+            "पत्तियां निकलने पर 30% जड़ों के पास दें और तरल जीवामृत का छिड़काव करें",
+            "फूल आने पर शेष 20% खाद डालें और मिट्टी को भुरभुरा रखें",
+            "जरूरी नियम: जैविक खाद शाम के समय डालें ताकि तेज धूप से मिट्टी के मित्र जीवाणु नष्ट न हों।"
+        ),
     },
     "Balanced NPK Fertilizer": {
-        "en": ("Complete N-P-K Balanced Diet", "Mix basal NPK before sowing", "Side-dress during leaf growth", "Light irrigation at grain fill"),
-        "hi": ("संपूर्ण एन-पी-के संतुलित आहार", "बुवाई से पहले आधार एनपीके मिलाएं", "पौधे की बढ़वार पर खाद दें", "दाने भरते समय हल्की सिंचाई करें"),
+        "splits": (0.50, 0.25, 0.25),
+        "kg_per_acre": 50,
+        "en": (
+            "Complete 3-in-1 diet (Roots + Leaves + Grains) for all-round growth",
+            "Mix 50% NPK into soil at sowing, 2 inches away from seeds",
+            "Side-dress 25% NPK 25 days after sowing & irrigate lightly",
+            "Apply final 25% NPK just before flowering for full grain/fruit size",
+            "Golden Rule: Keep fertilizer 2 inches away from the main stem so tender roots never burn."
+        ),
+        "hi": (
+            "जड़, पत्तियों और दानों के संपूर्ण विकास के लिए 3-इन-1 खुराक",
+            "बुवाई के समय 50% एनपीके बीज से 2 इंच दूर मिट्टी में मिलाएं",
+            "बुवाई के 25 दिन बाद 25% एनपीके पौधों के पास डालकर हल्का पानी दें",
+            "अच्छे दानों और फलों के लिए फूल आने से पहले शेष 25% एनपीके दें",
+            "जरूरी नियम: खाद को पौधे के मुख्य तने से 2 इंच दूर डालें ताकि नाजुक जड़ें जलें नहीं।"
+        ),
     },
 }
-
-FARM_WORDS = {
-    # Hinglish
-    "gehu": "wheat", "gehun": "wheat", "chawal": "rice", "dhan": "rice",
-    "makka": "maize", "kapas": "cotton", "ganna": "sugarcane",
-    "lal": "red", "peeli": "yellow", "kali": "black", "naram": "soft",
-    "sakht": "hard", "chikni": "sticky", "retili": "sandy", "safed": "white",
-    # Hindi (Devanagari)
-    "गेहूँ": "wheat", "धान": "rice", "चावल": "rice", "मक्का": "maize",
-    "कपास": "cotton", "गन्ना": "sugarcane", "और": "and", "मिट्टी": "soil",
-    "लाल": "red", "पीली": "yellow", "काली": "black", "नरम": "soft",
-    "सख्त": "hard", "चिकनी": "sticky", "रेतीली": "sandy", "सफेद": "white",
-    "सूखी": "dry", "गीली": "wet", "खट्टी": "sour", "दोमट": "loam",
-}
-
-# (color, hint_en, hint_hi, baseline_ph)
-SOIL_STYLE = {
-    "Loamy Soil":    ("#5C3D28", "Soft, dark & crumbly", "भुरभुरी और उपजाऊ", 6.7),
-    "Peaty Soil":    ("#2E2723", "Dark, spongy & moist", "गहरी नमी वाली", 5.6),
-    "Acidic Soil":   ("#7D3C27", "Reddish / sour earth", "लाल / खट्टी मिट्टी", 5.2),
-    "Neutral Soil":  ("#4E4135", "Balanced regular soil", "संतुलित सामान्य मिट्टी", 6.9),
-    "Alkaline Soil": ("#8D8374", "Pale / white salt crust", "सफेद परत वाली क्षारीय", 8.3),
-}
-
-
-@lru_cache(maxsize=1000)
-def translate(text: str, dest: str) -> str:
-    try:
-        return GoogleTranslator(source="auto", target=dest).translate(text) or text
-    except Exception:
-        return text
 
 
 def to_hindi(text: str) -> str:
-    return HI_TERMS.get(text.lower()) or translate(text, "hi")
+    return HI_TERMS.get(text.lower(), text)
 
 
-def to_english(text: str) -> str:
-    mapped = " ".join(FARM_WORDS.get(w, w) for w in text.lower().replace(",", " ").split())
-    return mapped if mapped.isascii() else translate(mapped, "en").lower()
+def detect_soil_from_survey(answers: dict[str, str]):
+    totals = {s: 0 for s in ALLOWED_SOILS}
+    moisture_votes = []
 
+    for q in SURVEY_QUESTIONS:
+        chosen = answers.get(q["id"])
+        if not chosen:
+            continue
+        opt = next((o for o in q["options"] if o["id"] == chosen), None)
+        if not opt:
+            continue
+        for soil_name, pts in opt["scores"].items():
+            if soil_name in totals:
+                totals[soil_name] += pts
+        if "moisture" in opt:
+            moisture_votes.append(opt["moisture"])
 
-def guess_soil(desc: str):
-    moisture = 18.0 if any(w in desc for w in ("dry", "sandy", "sand", "loose")) else (
-               58.0 if any(w in desc for w in ("wet", "hard", "sticky", "clay")) else None)
-    rules = [
-        ("Acidic Soil", 5.2, ("red", "yellow", "orange", "sour", "acid")),
-        ("Alkaline Soil", 8.3, ("white", "salt", "crust", "alkali")),
-        ("Loamy Soil", 6.7, ("soft", "black", "dark", "crumbly", "loam")),
-        ("Peaty Soil", 5.6, ("spongy", "marsh", "swamp", "peat")),
-    ]
-    for soil, ph, kws in rules:
-        if any(w in desc for w in kws):
-            return soil, ph, moisture
-    return "Neutral Soil", 6.9, moisture
+    best_soil = max(totals, key=totals.get)
+    if totals[best_soil] == 0:
+        return None, None
+
+    moisture = None
+    if moisture_votes:
+        low_count = moisture_votes.count("low")
+        high_count = moisture_votes.count("high")
+        if low_count > high_count:
+            moisture = MOISTURE_LOW
+        elif high_count > low_count:
+            moisture = MOISTURE_HIGH
+
+    return best_soil, moisture
 
 
 class FarmerInput(BaseModel):
     crop: str
-    soil: str | None = None
-    soil_description: str | None = None
+    soil: str = ""
+    survey: dict[str, str] | None = None
     lang: str = "en"
 
 
@@ -154,43 +335,68 @@ def home():
 @app.get("/api/options")
 def options():
     soils = [
-        {"value": s, "en": s, "hi": to_hindi(s),
-         "color": SOIL_STYLE.get(s, ("#5C3D28", "", "", 6.9))[0],
-         "hintEn": SOIL_STYLE.get(s, ("", "Soil profile", "", 6.9))[1],
-         "hintHi": SOIL_STYLE.get(s, ("", "", "मिट्टी", 6.9))[2]}
-        for s in soil_averages
+        {
+            "value": s,
+            "en": s,
+            "hi": to_hindi(s),
+            "color": SOIL_STYLE.get(s, ("#5C3D28", "", ""))[0],
+            "hintEn": SOIL_STYLE.get(s, ("", "Soil profile", ""))[1],
+            "hintHi": SOIL_STYLE.get(s, ("", "", "मिट्टी"))[2],
+        }
+        for s in ALLOWED_SOILS
     ]
     crops = [
-        {"value": c, "en": c.title(), "hi": to_hindi(c), "icon": "🌱"}
+        {"value": c, "en": c.title(), "hi": to_hindi(c)}
         for c in sorted({c for _, c in averages}, key=str.lower)
     ]
-    return {"soils": soils, "crops": crops}
+    survey = [
+        {
+            "id": q["id"],
+            "en": q["en"],
+            "hi": q["hi"],
+            "options": [{"id": o["id"], "en": o["en"], "hi": o["hi"]} for o in q["options"]],
+        }
+        for q in SURVEY_QUESTIONS
+    ]
+    return {"soils": soils, "crops": crops, "survey": survey}
 
 
 @app.get("/api/tts")
-def tts(text: str, lang: str = "hi"):
+def tts(text: str, lang: str = "en"):
     clean = text.strip()
     if not clean:
         raise HTTPException(400, "Empty text")
+
     key = (clean, lang)
     if key not in TTS_CACHE:
-        buf = io.BytesIO()
-        gTTS(text=clean, lang=lang).write_to_fp(buf)
-        TTS_CACHE[key] = buf.getvalue()
+        try:
+            buf = io.BytesIO()
+            gTTS(text=clean, lang=lang, timeout=5).write_to_fp(buf)
+            TTS_CACHE[key] = buf.getvalue()
+        except Exception:
+            raise HTTPException(503, "TTS temporarily unavailable")
     return StreamingResponse(io.BytesIO(TTS_CACHE[key]), media_type="audio/mpeg")
 
 
 @app.post("/api/predict-fertilizer")
 def predict(data: FarmerInput):
     lang = data.lang if data.lang in ("en", "hi") else "en"
-    crop = to_english(data.crop)
-    used_ranger = bool(data.soil_description and data.soil_description.strip())
+    crop = data.crop.strip().lower()
+    active_survey = {k: v for k, v in (data.survey or {}).items() if v}
 
-    if used_ranger:
-        soil, ph, moisture = guess_soil(to_english(data.soil_description))
+    if active_survey:
+        soil, moisture = detect_soil_from_survey(active_survey)
+        if not soil:
+            msg = (
+                "कृपया मिट्टी की जांच के कम से कम एक सवाल का जवाब चुनें।"
+                if lang == "hi"
+                else "Please answer at least one soil check question."
+            )
+            raise HTTPException(status_code=400, detail=msg)
+        ph = float(soil_averages[soil]["PH"])
     else:
-        soil = (data.soil or "Neutral Soil").strip()
-        ph = SOIL_STYLE.get(soil, (None, None, None, None))[3]
+        soil = SOIL_CANONICAL.get((data.soil or "").strip().lower(), ALLOWED_SOILS[0])
+        ph = None
         moisture = None
 
     row = AVERAGES_CI.get((soil.lower(), crop), soil_averages.get(soil, overall_average)).copy()
@@ -198,26 +404,38 @@ def predict(data: FarmerInput):
         row["PH"] = ph
     if moisture is not None:
         row["Moisture"] = moisture
-    row["Soil"] = soil
-    row["Crop"] = CROP_MAP.get(crop, crop)
+    row[SOIL_COL] = SOIL_MAP.get(soil.lower(), soil)
+    row[CROP_COL] = CROP_MAP.get(crop, crop)
 
-    df = pd.get_dummies(pd.DataFrame([row]), columns=["Soil", "Crop"]).reindex(columns=model_cols, fill_value=0)
+    df = pd.get_dummies(pd.DataFrame([row]), columns=[SOIL_COL, CROP_COL]).reindex(columns=model_cols, fill_value=0)
     probs = model.predict_proba(df)[0]
     best = probs.argmax()
     fert = model.classes_[best]
     conf = round(float(probs[best]) * 100, 1)
 
-    plan = FERTILIZER_PLANS.get(fert, FERTILIZER_PLANS["Balanced NPK Fertilizer"])[lang]
+    entry = UNIVERSAL_PLANS.get(fert, UNIVERSAL_PLANS["Balanced NPK Fertilizer"])
+    copy = entry[lang]
+
     return {
         "fertilizer": fert if lang == "en" else to_hindi(fert),
-        "subtitle": f"{plan[0]} ({conf}%)",
-        "remark": remarks[fert] if lang == "en" else translate(remarks[fert], lang),
-        "stages": {"before_sowing": plan[1], "early_growth": plan[2], "flowering": plan[3]},
+        "subtitle": f"{copy[0]} ({conf}%)",
+        "remark": copy[4],
+        "stages": {
+            "before_sowing": copy[1],
+            "early_growth": copy[2],
+            "flowering": copy[3],
+        },
+        "dosage": {
+            "kg_per_acre": entry["kg_per_acre"],
+            "splits": list(entry["splits"]),
+        },
         "detected_soil": soil if lang == "en" else to_hindi(soil),
-        "used_ranger": used_ranger,
         "ml_features": {
-            "ph": round(float(row["PH"]), 1), "moisture": round(float(row["Moisture"]), 1),
-            "n": round(float(row["Nitrogen"])), "p": round(float(row["Phosphorous"])),
-            "k": round(float(row["Potassium"])), "confidence": conf,
+            "ph": round(float(row["PH"]), 1),
+            "moisture": round(float(row["Moisture"]), 1),
+            "n": round(float(row["Nitrogen"])),
+            "p": round(float(row["Phosphorous"])),
+            "k": round(float(row["Potassium"])),
+            "confidence": conf,
         },
     }

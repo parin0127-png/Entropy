@@ -3,936 +3,1611 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>खेत Kshetrapal — Field Diet Plan</title>
+  <title>खेत Kshetrapal — Universal Field Diet Plan</title>
   <style>
     :root {
-      --bg: #0D1013;
-      --surface: #15191E;
-      --field: #101318;
-      --field-hover: #181D24;
-      --border: #232932;
-      --green: #227649;
-      --green-bright: #2EA062;
-      --green-tint: rgba(46, 160, 98, 0.14);
-      --text: #F2F5F9;
-      --muted: #8A94A3;
-      --radius: 16px;
+      --bg: #0b1014;
+      --surface: #13191e;
+      --surface-2: #0e1317;
+      --surface-3: #1b232a;
+      --border: #232d35;
+      --border-strong: #32414d;
+      --text: #f0f4f8;
+      --muted: #8b99a6;
+      --green: #14965b;
+      --green-hover: #18ad69;
+      --green-deep: #1b5e3c;
+      --green-deep-hover: #22734a;
+      --green-soft: rgba(20, 150, 91, 0.16);
+      --amber-soft: rgba(217, 158, 52, 0.12);
+      --danger-soft: rgba(224, 90, 90, 0.12);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+      padding: 18px 20px 28px;
     }
 
-    header {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 20px 24px;
+    /* Top Header */
+    .topbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      max-width: 1220px;
+      margin: 0 auto 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 12px;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
-    .brand span.hi { color: var(--green-bright); }
-
-    .controls { display: flex; align-items: center; gap: 10px; }
-
-    .lang-switch {
+    .brand {
       display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand .hi-mark { color: #36b86c; font-weight: 700; }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lang-pill {
+      display: flex;
+      align-items: center;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 3px;
+      padding: 4px 8px;
+      gap: 4px;
     }
+
+    .lang-sep { color: var(--border-strong); font-size: 0.85rem; user-select: none; }
 
     .lang-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 6px 15px;
+      padding: 5px 10px;
       border-radius: 999px;
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
     }
 
-    .lang-btn.active { background: var(--green); color: #fff; }
+    .lang-btn.active { color: var(--text); background: var(--surface-3); }
 
-    .audio-icon-btn {
-      width: 38px; height: 38px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      cursor: pointer;
+    .top-speaker-btn {
+      width: 40px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(54, 184, 108, 0.45);
+      background: var(--green-deep);
+      color: #fff;
       display: grid;
       place-items: center;
-      transition: border-color 0.15s, background 0.15s;
+      cursor: pointer;
     }
-    .audio-icon-btn:hover { border-color: var(--green-bright); background: var(--green-tint); }
 
-    main {
-      max-width: 1080px;
-      margin: 8px auto 40px;
-      padding: 0 24px;
+    .top-speaker-btn:hover { background: var(--green-deep-hover); }
+
+    /* Two-Column Main Layout */
+    .layout {
       display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 24px;
+      grid-template-columns: minmax(340px, 0.92fr) minmax(420px, 1.12fr);
+      gap: 20px;
+      max-width: 1220px;
+      margin: 0 auto;
       align-items: start;
     }
 
-    @media (max-width: 840px) { main { grid-template-columns: 1fr; } }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+    }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-    }
-
-    .card-head { margin-bottom: 22px; }
-    .card-head h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
-    .card-head p { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
-
-    .field-group { margin-bottom: 16px; position: relative; }
-
-    .select-box {
-      width: 100%;
-      background: var(--field);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: 18px;
+      padding: 24px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      color: var(--text);
-      transition: border-color 0.15s, background 0.15s;
+      flex-direction: column;
+      gap: 15px;
     }
 
-    .select-box:hover { background: var(--field-hover); border-color: #323A46; }
-    .select-box.open { border-color: var(--green-bright); background: var(--field-hover); }
-
-    .select-left { display: flex; align-items: center; gap: 12px; text-align: left; }
-
-    .dot {
-      width: 34px; height: 34px; border-radius: 50%;
-      display: grid; place-items: center; font-size: 1.1rem;
-      flex-shrink: 0;
-    }
-    .crop-dot { border-radius: 9px; background: #1A211D; }
-
-    .select-label small { display: block; font-size: 0.74rem; color: var(--muted); }
-    .select-label strong { font-size: 0.98rem; font-weight: 600; }
-
-    .select-right { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-
-    .mini-speak {
-      width: 32px; height: 32px; border-radius: 8px;
-      background: transparent; border: 1px solid transparent;
-      color: var(--muted); display: grid; place-items: center; cursor: pointer;
-      transition: 0.15s; flex-shrink: 0;
-    }
-    .mini-speak:hover { color: var(--text); background: #20262F; border-color: var(--border); }
-
-    .menu {
-      position: absolute;
-      left: 0; right: 0; top: calc(100% + 6px);
-      background: #14181E;
-      border: 1px solid #2E3744;
-      border-radius: 12px;
-      max-height: 250px;
-      overflow-y: auto;
-      padding: 6px;
-      z-index: 30;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      transform: translateY(-6px);
-      pointer-events: none;
-      transition: opacity 0.14s ease, transform 0.14s ease;
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
     }
 
-    .menu.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
-
-    .search-wrap { position: sticky; top: 0; background: #14181E; padding: 2px 2px 6px; z-index: 2; }
-    .search-input {
-      width: 100%; padding: 9px 12px; border-radius: 8px;
-      background: var(--field); border: 1px solid var(--border);
-      color: var(--text); font-size: 0.88rem; outline: none;
+    .card-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 3px;
     }
-    .search-input:focus { border-color: var(--green-bright); }
 
-    .option {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 9px 10px; border-radius: 8px; cursor: pointer;
-      transition: background 0.12s;
+    /* Field Rows */
+    .selector-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
     }
-    .option:hover, .option.active { background: #1E242D; }
-    .option-title { font-size: 0.92rem; font-weight: 600; }
-    .option-sub { font-size: 0.76rem; color: var(--muted); }
-    .empty-msg { padding: 14px; text-align: center; color: var(--muted); font-size: 0.86rem; }
 
-    .text-input {
-      width: 100%; padding: 12px 14px; border-radius: 12px;
-      background: var(--field); border: 1px solid var(--border);
-      color: var(--text); font-size: 0.92rem; outline: none;
-      transition: border-color 0.15s;
-    }
-    .text-input::placeholder { color: #5C6573; }
-    .text-input:focus { border-color: var(--green-bright); }
-
-    .primary-btn {
-      width: 100%; padding: 14px 18px; margin-top: 6px;
-      background: var(--green); border: 1px solid var(--green-bright);
-      border-radius: 12px; color: #fff; font-size: 0.98rem; font-weight: 600;
-      cursor: pointer; transition: background 0.15s, transform 0.1s;
-    }
-    .primary-btn:hover { background: #268452; }
-    .primary-btn:active { transform: scale(0.99); }
-    .primary-btn:disabled { opacity: 0.55; cursor: wait; }
-
-    /* Right Card */
-    .plan-content { transition: opacity 0.16s ease; }
-    .plan-content.loading { opacity: 0.45; }
-
-    .fert-banner {
-      background: linear-gradient(135deg, #131B18, #17241E);
-      border: 1px solid #243A2F;
+    .field-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 12px;
-    }
-
-    .fert-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .fert-left { display: flex; align-items: center; gap: 14px; }
-    .fert-badge-icon {
-      width: 46px; height: 46px; border-radius: 12px;
-      background: rgba(46, 160, 98, 0.14); border: 1px solid rgba(46, 160, 98, 0.3);
-      display: grid; place-items: center; font-size: 1.45rem; flex-shrink: 0;
-    }
-    .fert-title { font-size: 1.22rem; font-weight: 700; }
-    .fert-subtitle { font-size: 0.85rem; color: #9CD3B4; margin-top: 2px; }
-
-    .speak-pill {
-      padding: 8px 14px; border-radius: 999px;
-      background: var(--green-tint); border: 1px solid var(--green-bright);
-      color: #fff; font-size: 0.84rem; font-weight: 600;
-      cursor: pointer; white-space: nowrap; transition: background 0.15s;
-    }
-    .speak-pill:hover { background: var(--green); }
-
-    /* Interactive Farm Size & Bag Estimator */
-    .dosage-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
-      flex-wrap: wrap;
-    }
-
-    .acre-stepper {
-      display: inline-flex;
-      align-items: center;
-      background: var(--field);
-      border: 1px solid #2A3B32;
-      border-radius: 999px;
-      padding: 2px;
-    }
-
-    .step-adj {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: transparent; border: none; color: var(--text);
-      font-size: 1rem; font-weight: 700; cursor: pointer;
-      transition: background 0.12s;
-    }
-    .step-adj:hover { background: #212C26; }
-
-    .acre-val {
-      padding: 0 12px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text);
-      min-width: 74px;
-      text-align: center;
-    }
-
-    .dosage-output {
-      font-size: 0.84rem;
-      color: #BCE3CD;
-    }
-    .dosage-output strong { color: #fff; }
-
-    /* Interactive Soil Reading Line */
-    .specs-wrap { margin-bottom: 18px; }
-    .specs-line {
-      font-size: 0.8rem;
-      color: var(--muted);
-      padding: 4px 2px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: color 0.15s;
-    }
-    .specs-line:hover { color: var(--text); }
-    .specs-line strong { color: #B9C4D2; font-weight: 600; }
-
-    .soil-plain {
-      display: none;
-      font-size: 0.8rem;
-      color: #9CD3B4;
-      background: var(--field);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 11px;
-      margin-top: 6px;
-    }
-    .soil-plain.open { display: block; }
-
-    /* Interactive Checkable Steps */
-    .steps-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .steps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
-
-    .step {
-      background: var(--field);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      padding: 13px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, opacity 0.15s;
-    }
-    .step:hover { border-color: #323B48; background: var(--field-hover); }
-
-    .step-main { display: flex; align-items: center; gap: 13px; flex: 1; }
-
-    .step-num {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: var(--green-tint); color: var(--green-bright);
-      border: 1px solid rgba(46, 160, 98, 0.35);
-      font-size: 0.82rem; font-weight: 700;
-      display: grid; place-items: center; flex-shrink: 0;
-      transition: 0.15s;
+      user-select: none;
     }
 
-    .step.done { opacity: 0.65; border-color: #1F352A; }
-    .step.done .step-num { background: var(--green); color: #fff; border-color: var(--green-bright); }
-    .step.done .step-text strong { text-decoration: line-through; color: var(--muted); }
+    .field-row:hover { border-color: var(--border-strong); }
+    .selector-wrap.open .field-row { border-color: var(--green); }
 
-    .step-text strong { display: block; font-size: 0.9rem; margin-bottom: 2px; }
-    .step-text span { font-size: 0.84rem; color: var(--muted); }
+    .field-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
 
-    .note {
-      font-size: 0.87rem;
-      color: #BFC8D4;
-      line-height: 1.5;
-      padding: 12px 14px;
-      background: var(--field);
-      border-left: 3px solid var(--green-bright);
+    .soil-ring {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #232d35;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .soil-ring-inner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .crop-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #172026;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 1.15rem;
+    }
+
+    .field-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .detected-tag {
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: #6ce5a0;
+      font-weight: 600;
+    }
+
+    .field-value {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .field-value.placeholder { color: var(--muted); font-weight: 600; }
+
+    .field-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .ghost-icon-btn {
+      width: 32px;
+      height: 32px;
       border-radius: 8px;
-      margin-bottom: 18px;
+      border: none;
+      background: transparent;
+      color: #82b5d6;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
     }
 
-    .footer-actions { display: flex; gap: 10px; }
-    .ghost-btn {
-      flex: 1; padding: 11px; border-radius: 10px;
-      background: transparent; border: 1px solid var(--border);
-      color: var(--text); font-size: 0.88rem; font-weight: 600;
-      cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    .ghost-icon-btn:hover { background: var(--surface-3); color: #fff; }
+    .ghost-icon-btn.speaking { color: #36b86c; background: var(--green-soft); }
+
+    .caret {
+      color: var(--muted);
+      transition: transform 0.15s ease;
     }
-    .ghost-btn:hover { border-color: var(--green-bright); background: var(--field); }
+
+    .selector-wrap.open .caret,
+    .survey-wrap.open .caret { transform: rotate(180deg); }
+
+    /* Custom Fast Dropdown Panels (Soil & Crop) */
+    .dropdown-panel {
+      display: none;
+      margin-top: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .selector-wrap.open .dropdown-panel { display: block; }
+
+    .search-wrap {
+      padding: 10px 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-input::placeholder { color: var(--muted); }
+
+    .dropdown-scroll {
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .dropdown-scroll::-webkit-scrollbar { width: 8px; }
+    .dropdown-scroll::-webkit-scrollbar-track { background: #161d22; }
+    .dropdown-scroll::-webkit-scrollbar-thumb { background: #3b4954; border-radius: 4px; }
+
+    .drop-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      gap: 10px;
+    }
+
+    .drop-item:hover { background: var(--surface-3); }
+    .drop-item.selected { background: #19242b; }
+
+    .drop-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .soil-swatch-sm {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    .crop-icon-sm {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #172026;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .drop-name { font-size: 0.94rem; font-weight: 600; color: var(--text); }
+    .drop-hint { font-size: 0.76rem; color: var(--muted); }
+
+    /* Dashed Green Survey Trigger */
+    .survey-wrap { display: flex; flex-direction: column; gap: 10px; }
+
+    .survey-trigger {
+      width: 100%;
+      background: rgba(20, 110, 68, 0.2);
+      border: 1.5px dashed rgba(46, 168, 108, 0.7);
+      border-radius: 12px;
+      padding: 13px 16px;
+      color: #dcf7e8;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .survey-trigger:hover { background: rgba(20, 130, 78, 0.28); }
+    .survey-wrap.open .survey-trigger { display: none; }
+
+    .survey-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    /* Step-by-Step Survey Card (Matches Screenshot) */
+    .survey-card {
+      display: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .survey-wrap.open .survey-card { display: flex; }
+
+    .survey-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .survey-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: #232d35;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .survey-q-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .survey-options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .survey-opt-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 15px;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .survey-opt-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+    .survey-opt-btn.active {
+      background: var(--green-soft);
+      border-color: var(--green);
+      font-weight: 600;
+    }
+
+    .survey-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+
+    .text-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .text-btn:hover { color: var(--text); background: var(--surface-3); }
+
+    .detected-pill {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--green-soft);
+      border: 1px solid rgba(46, 168, 108, 0.5);
+      color: #85f0b3;
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .detected-pill.show { display: flex; }
+
+    /* Primary Green CTA */
+    .cta-btn {
+      width: 100%;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 18px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    .cta-btn:hover { background: var(--green-hover); }
+    .cta-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Right Card: Field Diet Plan */
+    .hero-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .bag-icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .fert-name {
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    .fert-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .listen-btn {
+      width: 100%;
+      background: var(--green-deep);
+      border: 1px solid rgba(54, 184, 108, 0.35);
+      color: #fff;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .listen-btn:hover { background: var(--green-deep-hover); }
+
+    .metrics-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .acre-stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .acre-stepper button {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .total-need { color: var(--text); font-weight: 600; }
+
+    /* Diet Plan Timeline */
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .timeline-title { font-size: 1.04rem; font-weight: 700; }
+    .timeline-hint { font-size: 0.76rem; color: var(--muted); }
+
+    .timeline-flow {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      position: relative;
+      padding-top: 4px;
+    }
+
+    @media (max-width: 640px) {
+      .timeline-flow { grid-template-columns: 1fr; }
+    }
+
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .stage-col:hover { background: rgba(255, 255, 255, 0.025); border-color: var(--border); }
+    .stage-col.done { background: var(--green-soft); border-color: rgba(20, 150, 91, 0.55); }
+
+    @media (min-width: 641px) {
+      .stage-col:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: 44px;
+        right: -18px;
+        width: 24px;
+        height: 2.5px;
+        background: #235e40;
+        border-radius: 2px;
+        pointer-events: none;
+      }
+    }
+
+    .stage-illus {
+      width: 78px;
+      height: 70px;
+      display: grid;
+      place-items: center;
+    }
+
+    .stage-title { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .stage-sub { font-size: 0.78rem; color: var(--muted); margin-top: -3px; }
+
+    .stage-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: #79e8aa;
+      margin-top: 2px;
+    }
+
+    .stage-pill.muted { background: var(--surface-3); color: var(--muted); }
+
+    .stage-desc {
+      font-size: 0.77rem;
+      color: #b7c4cf;
+      line-height: 1.38;
+      margin-top: 2px;
+    }
+
+    .rule-banner {
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 158, 52, 0.35);
+      color: #efd39c;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.82rem;
+      display: none;
+    }
+
+    .rule-banner.show { display: block; }
+
+    .error-banner {
+      background: var(--danger-soft);
+      border: 1px solid rgba(224, 90, 90, 0.45);
+      color: #f4a4a4;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.84rem;
+      display: none;
+    }
+
+    .error-banner.show { display: block; }
+
+    .bottom-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .outline-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .outline-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
   </style>
 </head>
 <body>
-
-  <header>
+  <!-- Header -->
+  <header class="topbar">
     <div class="brand">
-      <span>🌱</span>
-      <div><span class="hi">खेत</span> Kshetrapal</div>
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <path d="M14 25V13" stroke="#36b86c" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M14 14C14 8.5 18 5 24 5C24 10.5 20.5 14 14 14Z" fill="#36b86c"/>
+        <path d="M14 17C14 12.2 10.2 9 4.5 9C4.5 13.8 8 17 14 17Z" fill="#238c4e"/>
+      </svg>
+      <span><span class="hi-mark">खेत</span> Kshetrapal</span>
     </div>
-    <div class="controls">
-      <div class="lang-switch">
+
+    <div class="top-controls">
+      <div class="lang-pill">
         <button class="lang-btn active" id="btnEn" onclick="setLang('en')">English</button>
+        <span class="lang-sep">/</span>
         <button class="lang-btn" id="btnHi" onclick="setLang('hi')">हिंदी</button>
       </div>
-      <button class="audio-icon-btn" title="Listen Full Plan" onclick="speakFullPlan()">🔊</button>
+      <button class="top-speaker-btn" title="Play / Stop Guide" onclick="toggleGuideAudio(this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+      </button>
     </div>
   </header>
 
-  <main>
+  <main class="layout">
+    <!-- LEFT CARD: Field Details -->
     <section class="card">
-      <div class="card-head">
-        <h2 id="lblInputTitle">Field Details</h2>
-        <p id="lblInputSub">Choose soil and crop for your diet plan</p>
+      <div>
+        <h2 class="card-title" id="inputTitle">Field Details</h2>
+        <p class="card-sub" id="inputSub">Choose soil and crop for your diet plan</p>
       </div>
 
-      <div class="field-group" id="soilGroup">
-        <button type="button" class="select-box" id="soilTrigger" onclick="toggleMenu('soil')">
-          <div class="select-left">
-            <span class="dot" id="selectedSoilColor" style="background:#5C3D28;">🟤</span>
-            <div class="select-label">
-              <small id="lblSoilSmall">Soil Type</small>
-              <strong id="selectedSoilName">Loading...</strong>
+      <!-- Soil Type Selector (Blank by default) -->
+      <div class="selector-wrap" id="soilSelector">
+        <div class="field-row" onclick="toggleDropdown('soilSelector')">
+          <div class="field-left">
+            <div class="soil-ring" id="soilRing">
+              <div class="soil-ring-inner" id="soilRingInner"></div>
+            </div>
+            <div class="field-meta">
+              <span class="field-label">
+                <span id="soilLabel">Soil Type</span>
+                <span class="detected-tag" id="detectedTag" style="display:none;">Detected</span>
+              </span>
+              <span class="field-value placeholder" id="soilValueDisplay">Select Soil Type</span>
             </div>
           </div>
-          <div class="select-right">
-            <span class="mini-speak" onclick="event.stopPropagation(); speakSoil()">🔊</span>
-            <span>▾</span>
+          <div class="field-right">
+            <button type="button" class="ghost-icon-btn" title="Listen Soil" onclick="event.stopPropagation(); speakCurrentSoil(this)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+            </button>
+            <svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 10l5 5 5-5z"/>
+            </svg>
           </div>
-        </button>
-        <div class="menu" id="soilMenu"></div>
-      </div>
-
-      <div class="field-group">
-        <input type="text" id="soilDescInput" class="text-input"
-               placeholder="Or describe soil (e.g. lal mitti, soft & black, काली मिट्टी)..." />
-      </div>
-
-      <div class="field-group" id="cropGroup">
-        <button type="button" class="select-box" id="cropTrigger" onclick="toggleMenu('crop')">
-          <div class="select-left">
-            <span class="dot crop-dot" id="selectedCropIcon">🌾</span>
-            <div class="select-label">
-              <small id="lblCropSmall">Crop</small>
-              <strong id="selectedCropName">Loading...</strong>
-            </div>
-          </div>
-          <div class="select-right">
-            <span class="mini-speak" onclick="event.stopPropagation(); speakCrop()">🔊</span>
-            <span>▾</span>
-          </div>
-        </button>
-
-        <div class="menu" id="cropMenu">
-          <div class="search-wrap" onclick="event.stopPropagation()">
-            <input type="text" id="cropSearchInput" class="search-input"
-                   placeholder="Search crop (Cotton, Rice, गेहूँ)..." oninput="filterCrops()" />
-          </div>
-          <div id="cropList"></div>
+        </div>
+        <div class="dropdown-panel">
+          <div class="dropdown-scroll" id="soilList"></div>
         </div>
       </div>
 
-      <button type="button" class="primary-btn" id="submitBtn" onclick="fetchFieldPlan()">
-        See Field Plan →
-      </button>
+      <!-- Step-by-Step Soil Check Survey -->
+      <div class="survey-wrap" id="surveyWrap">
+        <button type="button" class="survey-trigger" onclick="openSurvey()">
+          <span class="survey-trigger-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8ad3ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <span id="surveyTriggerText">Don't know your soil? Take 4-step Soil Check</span>
+          </span>
+          <svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 10l5 5 5-5z"/>
+          </svg>
+        </button>
+
+        <!-- Step Card -->
+        <div class="survey-card" id="surveyCard">
+          <div class="survey-top">
+            <span id="surveyStepLabel">Question 1 of 4</span>
+            <div class="survey-top-actions">
+              <button type="button" class="ghost-icon-btn" title="Listen Question" onclick="speakCurrentQuestion(this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+              </button>
+              <button type="button" class="ghost-icon-btn" title="Close" onclick="closeSurvey()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="surveyProgress" style="width:25%"></div>
+          </div>
+
+          <div class="survey-q-title" id="surveyQTitle"></div>
+          <div class="survey-options-stack" id="surveyOptionsStack"></div>
+
+          <div class="survey-nav">
+            <button type="button" class="text-btn" id="surveyBackBtn" onclick="prevSurveyStep()">← Back</button>
+            <button type="button" class="text-btn" id="surveyResetBtn" onclick="clearSurvey()">Reset</button>
+          </div>
+        </div>
+
+        <div class="detected-pill" id="detectedSoilBanner">
+          <span id="detectedSoilText"></span>
+          <button type="button" class="text-btn" style="color:#85f0b3;" onclick="openSurvey(0)">Retake</button>
+        </div>
+      </div>
+
+      <!-- Custom Searchable Crop Selector -->
+      <div class="selector-wrap" id="cropSelector">
+        <div class="field-row" onclick="toggleDropdown('cropSelector')">
+          <div class="field-left">
+            <div class="crop-thumb" id="cropThumb">🌾</div>
+            <div class="field-meta">
+              <span class="field-label" id="cropLabel">Crop</span>
+              <span class="field-value" id="cropValueDisplay">Rice (धान)</span>
+            </div>
+          </div>
+          <div class="field-right">
+            <button type="button" class="ghost-icon-btn" title="Listen Crop" onclick="event.stopPropagation(); speakSelectedCrop(this)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+            </button>
+            <svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 10l5 5 5-5z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="dropdown-panel">
+          <div class="search-wrap">
+            <input type="text" class="search-input" id="cropSearchInput" placeholder="Search crop (Cotton, Rice, गेहूँ)..." oninput="filterCrops()" onclick="event.stopPropagation()" />
+          </div>
+          <div class="dropdown-scroll" id="cropList"></div>
+        </div>
+      </div>
+
+      <!-- Primary CTA -->
+      <button type="button" class="cta-btn" id="predictBtn" onclick="predictPlan()">See Field Plan →</button>
+      <div class="error-banner" id="errorBanner"></div>
     </section>
 
+    <!-- RIGHT CARD: Field Diet Plan -->
     <section class="card">
-      <div class="card-head">
-        <h2 id="lblPlanTitle">Field Diet Plan</h2>
-        <p id="lblPlanSub">खेत की खुराक योजना</p>
+      <div>
+        <h2 class="card-title" id="planTitle">Field Diet Plan</h2>
+        <p class="card-sub" id="planSub">खेत की खुराक योजना</p>
       </div>
 
-      <div class="plan-content" id="planContent">
-        <div class="fert-banner">
-          <div class="fert-top">
-            <div class="fert-left">
-              <div class="fert-badge-icon">🎒</div>
-              <div>
-                <div class="fert-title" id="fertTitle">—</div>
-                <div class="fert-subtitle" id="fertSub">Select soil & crop, then click See Field Plan</div>
-              </div>
-            </div>
-            <button type="button" class="speak-pill" id="listenPill" onclick="speakFullPlan()">
-              🔊 <span id="lblListenBtn">Listen</span>
-            </button>
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="bag-icon">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+              <path d="M15 10L17 6H31L33 10H15Z" fill="#c79e65"/>
+              <rect x="11" y="10" width="26" height="32" rx="6" fill="#d9b27c" stroke="#9e7844" stroke-width="1.8"/>
+              <circle cx="24" cy="26" r="8" fill="#f3e6cc" stroke="#9e7844" stroke-width="1.2"/>
+              <path d="M24 31V24" stroke="#22804a" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M24 26C24 23 26.5 21 29.5 21C29.5 24 27 26 24 26Z" fill="#2ba85f"/>
+              <path d="M24 27.5C24 24.8 21.5 23 18.5 23C18.5 25.8 21 27.5 24 27.5Z" fill="#1e7a44"/>
+            </svg>
           </div>
-
-          <div class="dosage-bar" id="dosageBar" style="display:none;">
-            <div class="acre-stepper">
-              <button type="button" class="step-adj" onclick="changeAcres(-0.5)">−</button>
-              <span class="acre-val" id="acreVal">1 Acre</span>
-              <button type="button" class="step-adj" onclick="changeAcres(0.5)">+</button>
-            </div>
-            <div class="dosage-output" id="dosageText">—</div>
+          <div>
+            <div class="fert-name" id="fertName">—</div>
+            <div class="fert-sub" id="fertSub">Select soil or take the Soil Check, then click See Field Plan</div>
           </div>
         </div>
 
-        <div class="specs-wrap">
-          <div class="specs-line" id="specsLine" onclick="toggleSoilExplain()"></div>
-          <div class="soil-plain" id="soilPlain"></div>
-        </div>
+        <button type="button" class="listen-btn" onclick="speakSummary(this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span id="listenBtnLabel">Listen to Instructions</span>
+        </button>
+      </div>
 
-        <div class="steps-head" id="stepsHead" style="display:none;">
-          <span id="lblStepHint">Tap a step to mark done</span>
-          <span id="stepProgress">0 / 3</span>
+      <div class="metrics-strip">
+        <div class="acre-stepper">
+          <button type="button" onclick="changeAcres(-0.5)">−</button>
+          <span id="acreLabel">1 Acre</span>
+          <button type="button" onclick="changeAcres(0.5)">+</button>
         </div>
+        <div class="total-need" id="totalNeed">Total Need: —</div>
+        <div id="npkMetrics">pH — • NPK —</div>
+      </div>
 
-        <div class="steps">
-          <div class="step" id="stepCard1" onclick="toggleStep(1)">
-            <div class="step-main">
-              <span class="step-num" id="stepNum1">1</span>
-              <div class="step-text">
-                <strong id="stage1Title">Before Sowing</strong>
-                <span id="stage1Sub">—</span>
-              </div>
-            </div>
-            <button type="button" class="mini-speak" onclick="event.stopPropagation(); speakStage(1)">🔊</button>
+      <div class="timeline-header">
+        <span class="timeline-title" id="timelineTitle">Diet Plan Timeline</span>
+        <span class="timeline-hint" id="timelineHint">Tap a stage when applied</span>
+      </div>
+
+      <div class="timeline-flow">
+        <div class="stage-col" onclick="this.classList.toggle('done')">
+          <div class="stage-illus">
+            <svg width="76" height="66" viewBox="0 0 80 68" fill="none">
+              <ellipse cx="40" cy="56" rx="28" ry="8" fill="#5c422c"/>
+              <path d="M16 54C24 46 56 46 64 54" fill="#735338"/>
+              <path d="M18 28L29 36L29 48M29 36H50M38 36V48M48 36V47" stroke="#b98a56" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="47" y="13" width="14" height="17" rx="3" transform="rotate(-24 47 13)" fill="#d6ae76" stroke="#8a6536" stroke-width="1.4"/>
+              <circle cx="48" cy="34" r="1.4" fill="#d9c6a3"/>
+              <circle cx="52" cy="39" r="1.4" fill="#d9c6a3"/>
+              <circle cx="46" cy="42" r="1.4" fill="#d9c6a3"/>
+            </svg>
           </div>
-
-          <div class="step" id="stepCard2" onclick="toggleStep(2)">
-            <div class="step-main">
-              <span class="step-num" id="stepNum2">2</span>
-              <div class="step-text">
-                <strong id="stage2Title">Early Growth</strong>
-                <span id="stage2Sub">—</span>
-              </div>
-            </div>
-            <button type="button" class="mini-speak" onclick="event.stopPropagation(); speakStage(2)">🔊</button>
-          </div>
-
-          <div class="step" id="stepCard3" onclick="toggleStep(3)">
-            <div class="step-main">
-              <span class="step-num" id="stepNum3">3</span>
-              <div class="step-text">
-                <strong id="stage3Title">Flowering Stage</strong>
-                <span id="stage3Sub">—</span>
-              </div>
-            </div>
-            <button type="button" class="mini-speak" onclick="event.stopPropagation(); speakStage(3)">🔊</button>
-          </div>
+          <div class="stage-title">1. Before Sowing</div>
+          <div class="stage-sub">बुवाई से पहले</div>
+          <span class="stage-pill muted" id="pill0">—</span>
+          <div class="stage-desc" id="stageText0">—</div>
         </div>
 
-        <div class="note" id="fertRemark">Choose your soil and crop on the left and press See Field Plan →</div>
-
-        <div class="footer-actions">
-          <button type="button" class="ghost-btn" onclick="shareWhatsApp()" id="lblShareBtn">
-            💬 Share on WhatsApp
-          </button>
-          <button type="button" class="ghost-btn" onclick="speakFullPlan()" id="lblListenFull">
-            🔊 Listen Full Plan
-          </button>
+        <div class="stage-col" onclick="this.classList.toggle('done')">
+          <div class="stage-illus">
+            <svg width="76" height="66" viewBox="0 0 80 68" fill="none">
+              <ellipse cx="40" cy="56" rx="26" ry="7.5" fill="#5c422c"/>
+              <path d="M40 53V24" stroke="#47b863" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M40 38C40 28 47 20 58 17C56 28 49 36 40 38Z" fill="#54c96e"/>
+              <path d="M40 42C40 33 33 25 22 23C24 33 31 40 40 42Z" fill="#3ba352"/>
+              <path d="M40 53C37 57 34 59 31 60M40 53C43 57 46 59 49 60M40 53V61" stroke="#b5946d" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="stage-title">2. Early Growth</div>
+          <div class="stage-sub">पौधा उगने पर</div>
+          <span class="stage-pill muted" id="pill1">—</span>
+          <div class="stage-desc" id="stageText1">—</div>
         </div>
+
+        <div class="stage-col" onclick="this.classList.toggle('done')">
+          <div class="stage-illus">
+            <svg width="76" height="66" viewBox="0 0 80 68" fill="none">
+              <ellipse cx="40" cy="56" rx="26" ry="7.5" fill="#5c422c"/>
+              <path d="M40 54V22M40 54C35 42 30 34 24 27M40 54C46 42 52 34 58 28" stroke="#4ba352" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M40 24C44 16 50 11 59 10" stroke="#d9b24c" stroke-width="2.4" stroke-linecap="round"/>
+              <ellipse cx="47" cy="17" rx="4" ry="2.2" transform="rotate(-35 47 17)" fill="#e8c35a"/>
+              <ellipse cx="52" cy="14" rx="4" ry="2.2" transform="rotate(-25 52 14)" fill="#e8c35a"/>
+              <ellipse cx="57" cy="12" rx="3.8" ry="2" transform="rotate(-15 57 12)" fill="#f2d26b"/>
+              <path d="M40 34C36 27 32 23 26 21" stroke="#c9a544" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="32" cy="24" rx="3.5" ry="2" transform="rotate(28 32 24)" fill="#e0ba52"/>
+            </svg>
+          </div>
+          <div class="stage-title">3. Flowering Stage</div>
+          <div class="stage-sub">फूल और दाने</div>
+          <span class="stage-pill muted" id="pill2">—</span>
+          <div class="stage-desc" id="stageText2">—</div>
+        </div>
+      </div>
+
+      <div class="rule-banner" id="ruleBanner"></div>
+
+      <div class="bottom-actions">
+        <button type="button" class="outline-btn" onclick="shareWhatsApp()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" fill="#25D366"/>
+            <path d="M16.5 14.3c-.2-.1-1.3-.6-1.5-.7-.2-.1-.3-.1-.5.1-.1.2-.6.7-.7.9-.1.1-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.4l.3-.4c.1-.1.1-.2.2-.3.1-.1 0-.2 0-.3 0-.1-.5-1.2-.7-1.6-.2-.4-.4-.4-.5-.4h-.4c-.1 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.3c.1.1 1.6 2.4 3.8 3.4.5.2 1 .4 1.3.5.5.2 1 .1 1.4.1.4-.1 1.3-.5 1.5-1 .2-.5.2-.9.1-1-.1-.1-.2-.1-.4-.2z" fill="#fff"/>
+          </svg>
+          <span id="waLabel">Share on WhatsApp</span>
+        </button>
+
+        <button type="button" class="outline-btn" onclick="speakFullPlan(this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span id="fullListenLabel">Listen Full Plan</span>
+        </button>
       </div>
     </section>
   </main>
 
   <script>
-    let SOILS = [], CROPS = [];
-    let currentLang = "en";
-    let selectedSoil = null, selectedCrop = null;
-    let activeAudio = null;
-    let hasPredicted = false;
+    let lang = "en";
+    let optionsData = { soils: [], crops: [], survey: [] };
+    let selectedSoil = "";
+    let selectedCrop = "";
+    let surveyAnswers = {};
+    let surveyStep = 0;
+    let detectedSoilObj = null;
     let acres = 1;
-    let lastFeatures = null;
-    let lastFertEn = "";
-    let speechQueue = [];
-    let isSpeaking = false;
+    let lastPlan = null;
 
-    const KG_PER_ACRE = {
-      "urea": 45,
-      "dap": 50,
-      "muriate of potash": 30,
-      "lime": 200,
-      "gypsum": 250,
-      "water retaining fertilizer": 15,
-      "compost": 500,
-      "organic fertilizer": 250,
-      "balanced npk fertilizer": 50
-    };
-
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest("#soilGroup")) closeMenu("soil");
-      if (!e.target.closest("#cropGroup")) closeMenu("crop");
-    });
-
-    document.getElementById("soilDescInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") fetchFieldPlan();
-    });
+    // Fast TTS state
+    let currentAudio = null;
+    let currentSpeakKey = "";
+    let activeSpeakBtn = null;
+    const audioBlobCache = new Map();
+    let cachedVoices = [];
 
     if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      const loadVoices = () => { cachedVoices = window.speechSynthesis.getVoices(); };
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    async function loadOptions() {
-      const res = await fetch("/api/options");
-      const data = await res.json();
-      SOILS = data.soils;
-      CROPS = data.crops;
-      selectedSoil = SOILS[0];
-      selectedCrop = CROPS[0];
-      renderUI();
-    }
+    const CROP_ICONS = {
+      rice: "🌾", wheat: "🌾", maize: "🌽", cotton: "☁️", sugarcane: "🎋",
+      mango: "🥭", apple: "🍎", banana: "🍌", grapes: "🍇", orange: "🍊",
+      watermelon: "🍉", muskmelon: "🍈", coconut: "🥥", papaya: "🍈",
+      pomegranate: "🍎", coffee: "☕", tea: "🍵", peas: "🫛", chickpea: "🫘",
+      lentil: "🫘", "mung bean": "🫘", "black gram": "🫘", "kidney beans": "🫘",
+      "pigeon peas": "🫘", "moth beans": "🫘", "adzuki beans": "🫘",
+      "ground nut": "🥜", jute: "🌿", rubber: "🌳", tobacco: "🍃", millet: "🌾"
+    };
 
-    function renderUI() {
-      if (!selectedSoil || !selectedCrop) return;
-      const isHi = currentLang === "hi";
+    const UI_COPY = {
+      en: {
+        inputTitle: "Field Details",
+        inputSub: "Choose soil and crop for your diet plan",
+        soilLabel: "Soil Type",
+        soilPlaceholder: "Select Soil Type",
+        detectedTag: "Detected",
+        surveyTrigger: (n) => `Don't know your soil? Take ${n}-step Soil Check`,
+        stepOf: (i, n) => `Question ${i + 1} of ${n}`,
+        back: "← Back",
+        reset: "Reset",
+        cropLabel: "Crop",
+        cropSearch: "Search crop (Cotton, Rice, गेहूँ)...",
+        predictBtn: "See Field Plan →",
+        planTitle: "Field Diet Plan",
+        emptySub: "Select soil or take the Soil Check, then click See Field Plan",
+        listenBtn: "Listen to Instructions",
+        timelineTitle: "Diet Plan Timeline",
+        timelineHint: "Tap a stage when applied",
+        waLabel: "Share on WhatsApp",
+        fullListenLabel: "Listen Full Plan",
+        detectedPrefix: "✓ Detected Soil:",
+        missingSoil: "Please select a soil type or complete the Soil Check first.",
+      },
+      hi: {
+        inputTitle: "खेत की जानकारी",
+        inputSub: "अपनी खाद योजना के लिए मिट्टी और फसल चुनें",
+        soilLabel: "मिट्टी का प्रकार",
+        soilPlaceholder: "मिट्टी का प्रकार चुनें",
+        detectedTag: "पहचानी गई",
+        surveyTrigger: (n) => `मिट्टी नहीं पता? ${n}-सवाल मिट्टी जांच करें`,
+        stepOf: (i, n) => `सवाल ${i + 1} / ${n}`,
+        back: "← पिछला",
+        reset: "रीसेट",
+        cropLabel: "फसल",
+        cropSearch: "फसल खोजें (Rice, गेहूँ, धान)...",
+        predictBtn: "खाद की योजना देखें →",
+        planTitle: "खेत की खुराक योजना",
+        emptySub: "मिट्टी चुनें या मिट्टी जांच करें, फिर खाद की योजना देखें दबाएं",
+        listenBtn: "निर्देश सुनें",
+        timelineTitle: "खाद डालने का समय",
+        timelineHint: "डालने के बाद चरण पर टैप करें",
+        waLabel: "व्हाट्सऐप पर भेजें",
+        fullListenLabel: "पूरी योजना सुनें",
+        detectedPrefix: "✓ पहचानी गई मिट्टी:",
+        missingSoil: "कृपया पहले मिट्टी का प्रकार चुनें या मिट्टी जांच पूरी करें।",
+      }
+    };
 
-      document.getElementById("soilMenu").innerHTML = SOILS.map((s, idx) => `
-        <div class="option ${s.value === selectedSoil.value ? 'active' : ''}" onclick="pickSoil(${idx})">
-          <div class="select-left">
-            <span class="dot" style="background:${s.color};">🟤</span>
-            <div>
-              <div class="option-title">${isHi ? s.hi : s.en}</div>
-              <div class="option-sub">${isHi ? s.hintHi : s.hintEn}</div>
-            </div>
-          </div>
-          <span class="mini-speak" onclick="event.stopPropagation(); speakText('${isHi ? s.hi : s.en}')">🔊</span>
-        </div>
-      `).join("");
+    const SPEAKER_SVG = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      </svg>`;
 
-      filterCrops();
-
-      document.getElementById("selectedSoilColor").style.background = selectedSoil.color;
-      document.getElementById("selectedSoilName").textContent = isHi ? selectedSoil.hi : selectedSoil.en;
-      document.getElementById("selectedCropIcon").textContent = selectedCrop.icon;
-      document.getElementById("selectedCropName").textContent = isHi
-        ? `${selectedCrop.hi} (${selectedCrop.en})`
-        : `${selectedCrop.en} (${selectedCrop.hi})`;
-
-      updateDosageDisplay();
-      updateSoilPlainText();
-    }
-
-    function filterCrops() {
-      const q = (document.getElementById("cropSearchInput").value || "").trim().toLowerCase();
-      const isHi = currentLang === "hi";
-      const matches = CROPS.map((c, idx) => ({ ...c, idx }))
-        .filter(c => c.en.toLowerCase().includes(q) || c.hi.toLowerCase().includes(q));
-
-      document.getElementById("cropList").innerHTML = matches.length
-        ? matches.map(c => `
-            <div class="option ${c.value === selectedCrop.value ? 'active' : ''}" onclick="pickCrop(${c.idx})">
-              <div class="select-left">
-                <span class="dot crop-dot">${c.icon}</span>
-                <div class="option-title">${c.en} (${c.hi})</div>
-              </div>
-              <span class="mini-speak" onclick="event.stopPropagation(); speakText('${isHi ? c.hi : c.en}')">🔊</span>
-            </div>
-          `).join("")
-        : `<div class="empty-msg">${isHi ? "कोई फसल नहीं मिली" : "No crop found"}</div>`;
-    }
-
-    function toggleMenu(type) {
-      closeMenu(type === "soil" ? "crop" : "soil");
-      const menu = document.getElementById(type + "Menu");
-      const trigger = document.getElementById(type + "Trigger");
-      const opening = !menu.classList.contains("open");
-      menu.classList.toggle("open", opening);
-      trigger.classList.toggle("open", opening);
-
-      if (opening && type === "crop") {
-        const input = document.getElementById("cropSearchInput");
-        input.value = "";
-        filterCrops();
-        requestAnimationFrame(() => input.focus());
+    async function init() {
+      try {
+        const res = await fetch("/api/options");
+        optionsData = await res.json();
+        if (optionsData.crops.length) {
+          const rice = optionsData.crops.find(c => c.value.toLowerCase() === "rice");
+          selectedCrop = (rice || optionsData.crops[0]).value;
+        }
+        renderSoils();
+        renderCrops();
+        applyLanguage();
+      } catch (err) {
+        showError("Could not load options from server.");
       }
     }
 
-    function closeMenu(type) {
-      document.getElementById(type + "Menu").classList.remove("open");
-      document.getElementById(type + "Trigger").classList.remove("open");
+    // Close open dropdowns when clicking outside
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#soilSelector")) {
+        document.getElementById("soilSelector").classList.remove("open");
+      }
+      if (!e.target.closest("#cropSelector")) {
+        document.getElementById("cropSelector").classList.remove("open");
+      }
+    });
+
+    function toggleDropdown(id) {
+      const target = document.getElementById(id);
+      const willOpen = !target.classList.contains("open");
+      document.getElementById("soilSelector").classList.remove("open");
+      document.getElementById("cropSelector").classList.remove("open");
+      if (willOpen) {
+        target.classList.add("open");
+        if (id === "cropSelector") {
+          const inp = document.getElementById("cropSearchInput");
+          inp.value = "";
+          filterCrops();
+          setTimeout(() => inp.focus(), 20);
+        }
+      }
     }
 
-    function pickSoil(idx) {
-      selectedSoil = SOILS[idx];
-      document.getElementById("soilDescInput").value = "";
-      closeMenu("soil");
-      renderUI();
-    }
-
-    function pickCrop(idx) {
-      selectedCrop = CROPS[idx];
-      closeMenu("crop");
-      renderUI();
-    }
-
-    function changeAcres(delta) {
-      acres = Math.max(0.5, Math.min(50, acres + delta));
-      updateDosageDisplay();
-    }
-
-    function getRatePerAcre() {
-      const key = Object.keys(KG_PER_ACRE).find(k => lastFertEn.toLowerCase().includes(k));
-      return key ? KG_PER_ACRE[key] : 50;
-    }
-
-    function updateDosageDisplay() {
-      if (!hasPredicted) return;
-      const isHi = currentLang === "hi";
-      const totalKg = Math.round(getRatePerAcre() * acres);
-      const bags = (totalKg / 50).toFixed(totalKg % 50 === 0 ? 0 : 1);
-
-      document.getElementById("acreVal").textContent = isHi ? `${acres} एकड़` : `${acres} Acre${acres > 1 ? "s" : ""}`;
-      document.getElementById("dosageText").innerHTML = isHi
-        ? `अनुमानित मात्रा: <strong>~${totalKg} किग्रा</strong> (${bags} बोरी)`
-        : `Est. Need: <strong>~${totalKg} kg</strong> (${bags} bag${bags == 1 ? "" : "s"})`;
-    }
-
-    function toggleSoilExplain() {
-      if (!lastFeatures) return;
-      document.getElementById("soilPlain").classList.toggle("open");
-    }
-
-    function updateSoilPlainText() {
-      if (!lastFeatures) return;
-      const isHi = currentLang === "hi";
-      const { ph, moisture } = lastFeatures;
-      const phNote = ph < 6.0 ? (isHi ? "अम्लीय मिट्टी (कम pH)" : "Acidic soil (low pH)")
-                   : ph > 7.6 ? (isHi ? "क्षारीय मिट्टी (अधिक pH)" : "Alkaline soil (high pH)")
-                   : (isHi ? "संतुलित pH" : "Balanced pH");
-      const mNote = moisture < 30 ? (isHi ? "कम नमी (सूखी)" : "Low moisture (dry)")
-                  : moisture > 52 ? (isHi ? "अधिक नमी" : "High moisture")
-                  : (isHi ? "अच्छी नमी" : "Good moisture");
-      document.getElementById("soilPlain").textContent = `${phNote} • ${mNote}`;
-    }
-
-    function planStorageKey() {
-      return `kshetrapal_steps_${selectedSoil?.value}_${selectedCrop?.value}`;
-    }
-
-    function loadStepChecks() {
-      const saved = JSON.parse(localStorage.getItem(planStorageKey()) || "[false,false,false]");
-      let doneCount = 0;
-      [1, 2, 3].forEach((n, idx) => {
-        const isDone = Boolean(saved[idx]);
-        if (isDone) doneCount++;
-        document.getElementById(`stepCard${n}`).classList.toggle("done", isDone);
-        document.getElementById(`stepNum${n}`).textContent = isDone ? "✓" : String(n);
-      });
-      document.getElementById("stepProgress").textContent = `${doneCount} / 3`;
-    }
-
-    function toggleStep(num) {
-      if (!hasPredicted) return;
-      const saved = JSON.parse(localStorage.getItem(planStorageKey()) || "[false,false,false]");
-      saved[num - 1] = !saved[num - 1];
-      localStorage.setItem(planStorageKey(), JSON.stringify(saved));
-      loadStepChecks();
-    }
-
-    async function fetchFieldPlan() {
-      if (!selectedSoil || !selectedCrop) return;
+    function setLang(newLang) {
+      lang = newLang;
       stopSpeech();
-      const btn = document.getElementById("submitBtn");
-      const content = document.getElementById("planContent");
-      btn.disabled = true;
-      content.classList.add("loading");
+      document.getElementById("btnEn").classList.toggle("active", lang === "en");
+      document.getElementById("btnHi").classList.toggle("active", lang === "hi");
+      applyLanguage();
+      renderSoils();
+      renderCrops();
+      if (document.getElementById("surveyWrap").classList.contains("open")) {
+        renderSurveyStep();
+      }
+      if (lastPlan) predictPlan();
+    }
 
-      const desc = document.getElementById("soilDescInput").value.trim();
+    function applyLanguage() {
+      const t = UI_COPY[lang];
+      const stepCount = optionsData.survey.length || 4;
+      document.getElementById("inputTitle").textContent = t.inputTitle;
+      document.getElementById("inputSub").textContent = t.inputSub;
+      document.getElementById("soilLabel").textContent = t.soilLabel;
+      document.getElementById("detectedTag").textContent = t.detectedTag;
+      document.getElementById("surveyTriggerText").textContent = t.surveyTrigger(stepCount);
+      document.getElementById("surveyBackBtn").textContent = t.back;
+      document.getElementById("surveyResetBtn").textContent = t.reset;
+      document.getElementById("cropLabel").textContent = t.cropLabel;
+      document.getElementById("cropSearchInput").placeholder = t.cropSearch;
+      document.getElementById("predictBtn").textContent = t.predictBtn;
+      document.getElementById("planTitle").textContent = t.planTitle;
+      document.getElementById("listenBtnLabel").textContent = t.listenBtn;
+      document.getElementById("timelineTitle").textContent = t.timelineTitle;
+      document.getElementById("timelineHint").textContent = t.timelineHint;
+      document.getElementById("waLabel").textContent = t.waLabel;
+      document.getElementById("fullListenLabel").textContent = t.fullListenLabel;
+      if (!lastPlan) document.getElementById("fertSub").textContent = t.emptySub;
+      updateSoilDisplay();
+      updateCropDisplay();
+      updateAcreDisplay();
+    }
+
+    /* Soil Dropdown */
+    function renderSoils() {
+      const list = document.getElementById("soilList");
+      list.innerHTML = optionsData.soils.map(s => {
+        const label = lang === "hi" ? s.hi : s.en;
+        const hint = lang === "hi" ? s.hintHi : s.hintEn;
+        const safeText = `${label}. ${hint}`.replace(/'/g, "");
+        return `
+          <div class="drop-item ${selectedSoil === s.value ? "selected" : ""}" data-val="${s.value}" onclick="selectSoil('${s.value}')">
+            <div class="drop-item-left">
+              <div class="soil-swatch-sm" style="background:${s.color}"></div>
+              <div>
+                <div class="drop-name">${label}</div>
+                <div class="drop-hint">${hint}</div>
+              </div>
+            </div>
+            <button type="button" class="ghost-icon-btn" onclick="event.stopPropagation(); speak('${safeText}', this)">${SPEAKER_SVG}</button>
+          </div>
+        `;
+      }).join("");
+      updateSoilDisplay();
+    }
+
+    function selectSoil(val) {
+      selectedSoil = val;
+      surveyAnswers = {};
+      detectedSoilObj = null;
+      document.getElementById("detectedSoilBanner").classList.remove("show");
+      document.getElementById("surveyWrap").classList.remove("open");
+      document.querySelectorAll("#soilList .drop-item").forEach(el => {
+        el.classList.toggle("selected", el.dataset.val === val);
+      });
+      updateSoilDisplay();
+      document.getElementById("soilSelector").classList.remove("open");
+      hideError();
+    }
+
+    function updateSoilDisplay() {
+      const valEl = document.getElementById("soilValueDisplay");
+      const ring = document.getElementById("soilRing");
+      const inner = document.getElementById("soilRingInner");
+      const tag = document.getElementById("detectedTag");
+
+      if (detectedSoilObj && Object.keys(surveyAnswers).length > 0) {
+        valEl.textContent = detectedSoilObj.label;
+        valEl.classList.remove("placeholder");
+        ring.style.background = detectedSoilObj.color || "#5C3D28";
+        inner.style.background = detectedSoilObj.color || "#5C3D28";
+        tag.style.display = "inline-block";
+        return;
+      }
+
+      tag.style.display = "none";
+      if (!selectedSoil) {
+        valEl.textContent = UI_COPY[lang].soilPlaceholder;
+        valEl.classList.add("placeholder");
+        ring.style.background = "#232d35";
+        inner.style.background = "rgba(255,255,255,0.08)";
+        return;
+      }
+
+      const s = optionsData.soils.find(x => x.value === selectedSoil);
+      if (!s) return;
+      valEl.textContent = lang === "hi" ? s.hi : s.en;
+      valEl.classList.remove("placeholder");
+      ring.style.background = s.color;
+      inner.style.background = s.color;
+    }
+
+    /* Step-by-Step Survey */
+    function openSurvey(stepIdx = null) {
+      if (stepIdx !== null) surveyStep = stepIdx;
+      document.getElementById("surveyWrap").classList.add("open");
+      document.getElementById("detectedSoilBanner").classList.remove("show");
+      renderSurveyStep();
+    }
+
+    function closeSurvey() {
+      document.getElementById("surveyWrap").classList.remove("open");
+      if (detectedSoilObj && Object.keys(surveyAnswers).length > 0) {
+        document.getElementById("detectedSoilBanner").classList.add("show");
+      }
+    }
+
+    function renderSurveyStep() {
+      const total = optionsData.survey.length;
+      if (!total) return;
+      const q = optionsData.survey[surveyStep];
+      const qText = lang === "hi" ? q.hi : q.en;
+
+      document.getElementById("surveyStepLabel").textContent = UI_COPY[lang].stepOf(surveyStep, total);
+      document.getElementById("surveyProgress").style.width = `${((surveyStep + 1) / total) * 100}%`;
+      document.getElementById("surveyQTitle").textContent = `${surveyStep + 1}. ${qText}`;
+      document.getElementById("surveyBackBtn").style.visibility = surveyStep > 0 ? "visible" : "hidden";
+
+      document.getElementById("surveyOptionsStack").innerHTML = q.options.map(o => {
+        const oText = lang === "hi" ? o.hi : o.en;
+        const active = surveyAnswers[q.id] === o.id ? "active" : "";
+        return `<button type="button" class="survey-opt-btn ${active}" onclick="pickSurveyOption('${q.id}', '${o.id}')">${oText}</button>`;
+      }).join("");
+    }
+
+    function pickSurveyOption(qId, optId) {
+      surveyAnswers[qId] = optId;
+      selectedSoil = "";
+      detectedSoilObj = null;
+      hideError();
+
+      if (surveyStep < optionsData.survey.length - 1) {
+        surveyStep++;
+        renderSurveyStep();
+      } else {
+        // Completed last question -> close survey card and run prediction
+        document.getElementById("surveyWrap").classList.remove("open");
+        predictPlan();
+      }
+    }
+
+    function prevSurveyStep() {
+      if (surveyStep > 0) {
+        surveyStep--;
+        renderSurveyStep();
+      }
+    }
+
+    function clearSurvey() {
+      surveyAnswers = {};
+      surveyStep = 0;
+      detectedSoilObj = null;
+      document.getElementById("detectedSoilBanner").classList.remove("show");
+      updateSoilDisplay();
+      renderSurveyStep();
+    }
+
+    function showDetectedSoil(label) {
+      const match = optionsData.soils.find(s => s.en === label || s.hi === label);
+      detectedSoilObj = { label, color: match ? match.color : "#5C3D28" };
+      document.getElementById("detectedSoilText").textContent = `${UI_COPY[lang].detectedPrefix} ${label}`;
+      document.getElementById("detectedSoilBanner").classList.add("show");
+      updateSoilDisplay();
+    }
+
+    /* Custom Searchable Crop Dropdown */
+    function getCropIcon(val) {
+      return CROP_ICONS[val.toLowerCase()] || "🌱";
+    }
+
+    function renderCrops() {
+      const list = document.getElementById("cropList");
+      list.innerHTML = optionsData.crops.map(c => {
+        const icon = getCropIcon(c.value);
+        const label = `${c.en} (${c.hi})`;
+        const speakText = (lang === "hi" ? c.hi : c.en).replace(/'/g, "");
+        return `
+          <div class="drop-item ${selectedCrop === c.value ? "selected" : ""}"
+               data-val="${c.value}"
+               data-search="${(c.en + ' ' + c.hi).toLowerCase()}"
+               onclick="selectCrop('${c.value}')">
+            <div class="drop-item-left">
+              <div class="crop-icon-sm">${icon}</div>
+              <div class="drop-name">${label}</div>
+            </div>
+            <button type="button" class="ghost-icon-btn" onclick="event.stopPropagation(); speak('${speakText}', this)">${SPEAKER_SVG}</button>
+          </div>
+        `;
+      }).join("");
+      updateCropDisplay();
+    }
+
+    function filterCrops() {
+      const q = document.getElementById("cropSearchInput").value.trim().toLowerCase();
+      document.querySelectorAll("#cropList .drop-item").forEach(el => {
+        el.style.display = !q || el.dataset.search.includes(q) ? "flex" : "none";
+      });
+    }
+
+    function selectCrop(val) {
+      selectedCrop = val;
+      document.querySelectorAll("#cropList .drop-item").forEach(el => {
+        el.classList.toggle("selected", el.dataset.val === val);
+      });
+      updateCropDisplay();
+      document.getElementById("cropSelector").classList.remove("open");
+    }
+
+    function updateCropDisplay() {
+      const c = optionsData.crops.find(x => x.value === selectedCrop);
+      if (!c) return;
+      document.getElementById("cropThumb").textContent = getCropIcon(c.value);
+      document.getElementById("cropValueDisplay").textContent = `${c.en} (${c.hi})`;
+    }
+
+    /* Prediction */
+    async function predictPlan() {
+      hideError();
+      const usingSurvey = Object.keys(surveyAnswers).length > 0;
+
+      if (!selectedSoil && !usingSurvey) {
+        showError(UI_COPY[lang].missingSoil);
+        return;
+      }
+
+      const btn = document.getElementById("predictBtn");
+      btn.disabled = true;
+
       try {
         const res = await fetch("/api/predict-fertilizer", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            soil: selectedSoil.value,
-            crop: selectedCrop.value,
-            soil_description: desc || null,
-            lang: currentLang
+            crop: selectedCrop,
+            soil: selectedSoil,
+            survey: usingSurvey ? surveyAnswers : null,
+            lang
           })
         });
-        const data = await res.json();
-        hasPredicted = true;
-        lastFeatures = data.ml_features;
 
-        if (currentLang === "en") {
-          lastFertEn = data.fertilizer;
-        } else {
-          const enRes = await fetch("/api/predict-fertilizer", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ soil: selectedSoil.value, crop: selectedCrop.value, soil_description: desc || null, lang: "en" })
-          });
-          lastFertEn = (await enRes.json()).fertilizer;
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.detail || "Could not generate plan.");
+          return;
         }
 
-        document.getElementById("fertTitle").textContent = data.fertilizer;
-        document.getElementById("fertSub").textContent = `${data.detected_soil} • ${data.subtitle}`;
-        document.getElementById("fertRemark").textContent = data.remark;
-        document.getElementById("stage1Sub").textContent = data.stages.before_sowing;
-        document.getElementById("stage2Sub").textContent = data.stages.early_growth;
-        document.getElementById("stage3Sub").textContent = data.stages.flowering;
-
-        document.getElementById("dosageBar").style.display = "flex";
-        document.getElementById("stepsHead").style.display = "flex";
-
-        const f = data.ml_features;
-        document.getElementById("specsLine").innerHTML =
-          `pH <strong>${f.ph}</strong> &nbsp;•&nbsp; Moisture <strong>${f.moisture}%</strong> &nbsp;•&nbsp; NPK <strong>${f.n}-${f.p}-${f.k}</strong> &nbsp;<span>ⓘ</span>`;
-
-        updateDosageDisplay();
-        updateSoilPlainText();
-        loadStepChecks();
+        lastPlan = data;
+        if (usingSurvey) showDetectedSoil(data.detected_soil);
+        renderPlan(data);
+      } catch (err) {
+        showError("Server connection failed. Make sure uvicorn is running.");
       } finally {
         btn.disabled = false;
-        content.classList.remove("loading");
       }
     }
 
-    function setLang(lang) {
-      stopSpeech();
-      currentLang = lang;
-      document.getElementById("btnEn").classList.toggle("active", lang === "en");
-      document.getElementById("btnHi").classList.toggle("active", lang === "hi");
+    function renderPlan(data) {
+      document.getElementById("fertName").textContent = data.fertilizer;
+      document.getElementById("fertSub").textContent = `${data.detected_soil} • ${data.subtitle}`;
 
-      const t = {
-        en: {
-          inTitle: "Field Details", inSub: "Choose soil and crop for your diet plan",
-          soil: "Soil Type", crop: "Crop",
-          descPh: "Or describe soil (e.g. lal mitti, soft & black, काली मिट्टी)...",
-          searchPh: "Search crop (Cotton, Rice, गेहूँ)...",
-          btn: "See Field Plan →",
-          planTitle: "Field Diet Plan", planSub: "खेत की खुराक योजना",
-          listen: "Listen", stepHint: "Tap a step to mark done",
-          s1: "Before Sowing", s2: "Early Growth", s3: "Flowering Stage",
-          share: "💬 Share on WhatsApp", listenFull: "🔊 Listen Full Plan"
-        },
-        hi: {
-          inTitle: "खेत की जानकारी", inSub: "अपनी मिट्टी और फसल चुनें",
-          soil: "मिट्टी का प्रकार", crop: "फसल",
-          descPh: "या मिट्टी लिखें (जैसे: लाल मिट्टी, काली और नरम)...",
-          searchPh: "फसल खोजें (कपास, धान, गेहूँ)...",
-          btn: "खाद की योजना देखें →",
-          planTitle: "खेत की खुराक योजना", planSub: "Field Diet Plan",
-          listen: "सुनें", stepHint: "पूरा होने पर चरण पर टैप करें",
-          s1: "बुवाई से पहले", s2: "पौधा उगने पर", s3: "फूल और दाने",
-          share: "💬 व्हाट्सएप पर भेजें", listenFull: "🔊 पूरी योजना सुनें"
+      const f = data.ml_features;
+      document.getElementById("npkMetrics").textContent = `pH ${f.ph} • NPK ${f.n}-${f.p}-${f.k}`;
+
+      document.getElementById("stageText0").textContent = data.stages.before_sowing;
+      document.getElementById("stageText1").textContent = data.stages.early_growth;
+      document.getElementById("stageText2").textContent = data.stages.flowering;
+
+      const ruleEl = document.getElementById("ruleBanner");
+      ruleEl.textContent = data.remark;
+      ruleEl.classList.add("show");
+
+      document.querySelectorAll(".stage-col").forEach(c => c.classList.remove("done"));
+      updateAcreDisplay();
+    }
+
+    function changeAcres(delta) {
+      acres = Math.max(0.5, Math.min(50, +(acres + delta).toFixed(1)));
+      updateAcreDisplay();
+    }
+
+    function updateAcreDisplay() {
+      const unit = lang === "hi" ? "एकड़" : (acres === 1 ? "Acre" : "Acres");
+      document.getElementById("acreLabel").textContent = `${acres} ${unit}`;
+
+      if (!lastPlan) return;
+      const totalKg = Math.round(lastPlan.dosage.kg_per_acre * acres);
+      const bags = Math.max(0.5, +(totalKg / 50).toFixed(1));
+      const bagText = lang === "hi" ? `${bags} बोरी` : `${bags} ${bags === 1 ? "bag" : "bags"}`;
+      const needPrefix = lang === "hi" ? "कुल मात्रा:" : "Total Need:";
+      document.getElementById("totalNeed").textContent = `${needPrefix} ~${totalKg} kg (${bagText})`;
+
+      lastPlan.dosage.splits.forEach((ratio, idx) => {
+        const pill = document.getElementById(`pill${idx}`);
+        const pct = Math.round(ratio * 100);
+        if (pct > 0) {
+          const kg = Math.round(totalKg * ratio);
+          pill.textContent = `${kg} kg (${pct}%)`;
+          pill.classList.remove("muted");
+        } else {
+          pill.textContent = lang === "hi" ? "0% (सामान्य देखभाल)" : "0% (Normal Care)";
+          pill.classList.add("muted");
         }
-      }[lang];
-
-      document.getElementById("lblInputTitle").textContent = t.inTitle;
-      document.getElementById("lblInputSub").textContent = t.inSub;
-      document.getElementById("lblSoilSmall").textContent = t.soil;
-      document.getElementById("lblCropSmall").textContent = t.crop;
-      document.getElementById("soilDescInput").placeholder = t.descPh;
-      document.getElementById("cropSearchInput").placeholder = t.searchPh;
-      document.getElementById("submitBtn").textContent = t.btn;
-      document.getElementById("lblPlanTitle").textContent = t.planTitle;
-      document.getElementById("lblPlanSub").textContent = t.planSub;
-      document.getElementById("lblListenBtn").textContent = t.listen;
-      document.getElementById("lblStepHint").textContent = t.stepHint;
-      document.getElementById("stage1Title").textContent = t.s1;
-      document.getElementById("stage2Title").textContent = t.s2;
-      document.getElementById("stage3Title").textContent = t.s3;
-      document.getElementById("lblShareBtn").textContent = t.share;
-      document.getElementById("lblListenFull").textContent = t.listenFull;
-
-      renderUI();
-      if (hasPredicted) fetchFieldPlan();
+      });
     }
 
-    function speakSoil() { if (selectedSoil) speakText(currentLang === "hi" ? selectedSoil.hi : selectedSoil.en); }
-    function speakCrop() { if (selectedCrop) speakText(currentLang === "hi" ? selectedCrop.hi : selectedCrop.en); }
-
-    function speakStage(num) {
-      const title = document.getElementById(`stage${num}Title`).textContent;
-      const sub = document.getElementById(`stage${num}Sub`).textContent;
-      if (sub && sub !== "—") speakText(`${title}. ${sub}`);
+    function showError(msg) {
+      const el = document.getElementById("errorBanner");
+      el.textContent = msg;
+      el.classList.add("show");
     }
 
+    function hideError() {
+      const el = document.getElementById("errorBanner");
+      el.textContent = "";
+      el.classList.remove("show");
+    }
+
+    /* Fast Zero-Latency Speech (Browser Web Speech API first, cached /api/tts fallback) */
     function stopSpeech() {
-      speechQueue = [];
-      isSpeaking = false;
-      if (activeAudio) { activeAudio.pause(); activeAudio = null; }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      document.getElementById("lblListenBtn").textContent = currentLang === "hi" ? "सुनें" : "Listen";
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+      }
+      if (activeSpeakBtn) {
+        activeSpeakBtn.classList.remove("speaking");
+        activeSpeakBtn = null;
+      }
+      currentSpeakKey = "";
     }
 
-    function speakText(text) {
+    function pickVoice(targetLang) {
+      if (!cachedVoices.length && "speechSynthesis" in window) {
+        cachedVoices = window.speechSynthesis.getVoices();
+      }
+      const prefix = targetLang === "hi" ? "hi" : "en";
+      return (
+        cachedVoices.find(v => v.lang.toLowerCase().startsWith(prefix + "-in")) ||
+        cachedVoices.find(v => v.lang.toLowerCase().startsWith(prefix)) ||
+        null
+      );
+    }
+
+    async function speak(text, btn = null) {
       if (!text) return;
-      stopSpeech();
-      speechQueue = [text];
-      playNextInQueue();
-    }
-
-    function speakFullPlan() {
-      const fert = document.getElementById("fertTitle").textContent;
-      if (fert === "—") return;
-      stopSpeech();
-
-      speechQueue = [
-        `${fert}. ${document.getElementById("dosageText").textContent}`,
-        `${document.getElementById("stage1Title").textContent}: ${document.getElementById("stage1Sub").textContent}`,
-        `${document.getElementById("stage2Title").textContent}: ${document.getElementById("stage2Sub").textContent}`,
-        `${document.getElementById("stage3Title").textContent}: ${document.getElementById("stage3Sub").textContent}`,
-        document.getElementById("fertRemark").textContent
-      ].filter(Boolean);
-
-      playNextInQueue();
-    }
-
-    function playNextInQueue() {
-      const lbl = document.getElementById("lblListenBtn");
-      const idle = currentLang === "hi" ? "सुनें" : "Listen";
-
-      if (speechQueue.length === 0) {
-        isSpeaking = false;
-        lbl.textContent = idle;
+      const key = `${lang}:${text}`;
+      if (currentSpeakKey === key) {
+        stopSpeech();
         return;
       }
+      stopSpeech();
+      currentSpeakKey = key;
+      if (btn) {
+        activeSpeakBtn = btn;
+        btn.classList.add("speaking");
+      }
 
-      isSpeaking = true;
-      lbl.textContent = currentLang === "hi" ? "बोल रहा है..." : "Speaking...";
-      const chunk = speechQueue.shift();
-
+      // 1. Instant local Web Speech API
       if ("speechSynthesis" in window) {
-        const voices = window.speechSynthesis.getVoices();
-        const targetLang = currentLang === "hi" ? "hi" : "en";
-        const match = voices.find(v => v.lang.toLowerCase().startsWith(targetLang));
-
-        if (match || currentLang === "en") {
-          const u = new SpeechSynthesisUtterance(chunk);
-          if (match) u.voice = match;
-          u.lang = currentLang === "hi" ? "hi-IN" : "en-IN";
-          u.rate = 0.96;
-          u.onend = () => playNextInQueue();
-          u.onerror = () => playViaServerTTS(chunk);
-          window.speechSynthesis.speak(u);
+        const voice = pickVoice(lang);
+        if (voice || lang === "en") {
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = lang === "hi" ? "hi-IN" : "en-IN";
+          if (voice) utter.voice = voice;
+          utter.rate = 1.0;
+          utter.onend = () => stopSpeech();
+          utter.onerror = () => stopSpeech();
+          window.speechSynthesis.speak(utter);
           return;
         }
       }
 
-      playViaServerTTS(chunk);
+      // 2. Fallback to /api/tts with client-side Blob caching
+      try {
+        let blobUrl = audioBlobCache.get(key);
+        if (!blobUrl) {
+          const res = await fetch(`/api/tts?text=${encodeURIComponent(text)}&lang=${lang}`);
+          if (!res.ok) { stopSpeech(); return; }
+          blobUrl = URL.createObjectURL(await res.blob());
+          audioBlobCache.set(key, blobUrl);
+        }
+        if (currentSpeakKey !== key) return;
+        currentAudio = new Audio(blobUrl);
+        currentAudio.onended = () => stopSpeech();
+        currentAudio.play().catch(() => stopSpeech());
+      } catch {
+        stopSpeech();
+      }
     }
 
-    function playViaServerTTS(chunk) {
-      if (speechQueue.length > 0) {
-        fetch(`/api/tts?lang=${encodeURIComponent(currentLang)}&text=${encodeURIComponent(speechQueue[0])}`).catch(() => {});
-      }
-      activeAudio = new Audio(`/api/tts?lang=${encodeURIComponent(currentLang)}&text=${encodeURIComponent(chunk)}`);
-      activeAudio.onended = () => playNextInQueue();
-      activeAudio.onerror = () => stopSpeech();
-      activeAudio.play().catch(() => stopSpeech());
+    function toggleGuideAudio(btn) {
+      if (currentSpeakKey) { stopSpeech(); return; }
+      const msg = lang === "hi"
+        ? "नमस्ते! अपनी मिट्टी चुनें या मिट्टी जांच सर्वे भरें, फिर फसल चुनकर खाद की योजना देखें।"
+        : "Welcome to Kshetrapal. Choose your soil type or take the Soil Check survey, select your crop, and click See Field Plan.";
+      speak(msg, btn);
+    }
+
+    function speakCurrentSoil(btn) {
+      speak(document.getElementById("soilValueDisplay").textContent, btn);
+    }
+
+    function speakCurrentQuestion(btn) {
+      const q = optionsData.survey[surveyStep];
+      if (!q) return;
+      speak(lang === "hi" ? q.hi : q.en, btn);
+    }
+
+    function speakSelectedCrop(btn) {
+      const c = optionsData.crops.find(x => x.value === selectedCrop);
+      if (!c) return;
+      speak(lang === "hi" ? c.hi : c.en, btn);
+    }
+
+    function speakSummary(btn) {
+      if (!lastPlan) return;
+      const msg = lang === "hi"
+        ? `पहचानी गई मिट्टी: ${lastPlan.detected_soil}। सुझाई गई खाद: ${lastPlan.fertilizer}। ${lastPlan.remark}`
+        : `Detected soil: ${lastPlan.detected_soil}. Recommended fertilizer: ${lastPlan.fertilizer}. ${lastPlan.remark}`;
+      speak(msg, btn);
+    }
+
+    function speakFullPlan(btn) {
+      if (!lastPlan) return;
+      const s = lastPlan.stages;
+      speak(`${lastPlan.detected_soil}. ${lastPlan.fertilizer}. ${s.before_sowing}. ${s.early_growth}. ${s.flowering}. ${lastPlan.remark}`, btn);
     }
 
     function shareWhatsApp() {
-      const fert = document.getElementById("fertTitle").textContent;
-      if (fert === "—") return;
-      const dose = document.getElementById("dosageText").textContent;
-      const remark = document.getElementById("fertRemark").textContent;
-      const soil = currentLang === "hi" ? selectedSoil.hi : selectedSoil.en;
-      const crop = currentLang === "hi" ? selectedCrop.hi : selectedCrop.en;
-      const msg = `🌱 *Kshetrapal Field Diet Plan*\n• Soil: ${soil}\n• Crop: ${crop}\n• Fertilizer: *${fert}*\n• Field Size (${acres} Acre): ${dose}\n• Note: ${remark}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      if (!lastPlan) return;
+      const cropText = document.getElementById("cropValueDisplay").textContent;
+      const s = lastPlan.stages;
+      const text = [
+        `🌱 *Kshetrapal Field Diet Plan*`,
+        `Soil: ${lastPlan.detected_soil}`,
+        `Crop: ${cropText}`,
+        `Fertilizer: *${lastPlan.fertilizer}*`,
+        `${document.getElementById("totalNeed").textContent} (${document.getElementById("acreLabel").textContent})`,
+        ``,
+        `1. Before Sowing: ${s.before_sowing}`,
+        `2. Early Growth: ${s.early_growth}`,
+        `3. Flowering: ${s.flowering}`,
+        ``,
+        `${lastPlan.remark}`
+      ].join("\n");
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
     }
 
-    loadOptions();
+    init();
   </script>
 </body>
 </html>
